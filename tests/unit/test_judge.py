@@ -63,11 +63,20 @@ def test_judge_unknown_language():
         judge.run_tests("x", {"kind": "stdio", "cases": [{"name": "a", "input": "", "expected_output": ""}]}, language="brainfuck")
 
 
-def test_judge_missing_runtime_is_reported():
+def test_judge_missing_runtime_is_reported(monkeypatch):
     judge = Judge()
-    report = judge.run_tests("print(1)", {"kind": "stdio", "cases": [{"name": "a", "input": "", "expected_output": "1"}]}, language="go")
+    monkeypatch.setitem(
+        Judge._COMMANDS,
+        "go",
+        ("solution.go", ["pattern-runtime-that-does-not-exist", "solution.go"]),
+    )
+    report = judge.run_tests(
+        "print(1)",
+        {"kind": "stdio", "cases": [{"name": "a", "input": "", "expected_output": "1"}]},
+        language="go",
+    )
     assert not report.ok
-    assert "runtime" in report.error.lower() or report.results
+    assert "runtime" in report.error.lower()
 
 
 def test_discriminative_check():

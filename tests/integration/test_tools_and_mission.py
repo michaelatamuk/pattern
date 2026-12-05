@@ -1,8 +1,7 @@
 from pattern.agent.loop import ReActAgent
 from pattern.agent.providers import ModelTurn, ScriptedProvider, ToolCall
 from pattern.agent.tools import build_tools
-from pattern.application import profile, planning
-
+from pattern.application import planning, profile
 
 COACH_SOLUTION = '''def pair_sum_sorted(prices, target):
     lo, hi = 0, len(prices) - 1

@@ -19,7 +19,7 @@ def local_today(tz_name: str = "UTC", now: datetime | None = None) -> str:
     from zoneinfo import ZoneInfo
 
     try:
-        zone = ZoneInfo(tz_name or "UTC")
+        zone: Any = ZoneInfo(tz_name or "UTC")
     except Exception:
         zone = UTC
     return (now or datetime.now(UTC)).astimezone(zone).date().isoformat()
