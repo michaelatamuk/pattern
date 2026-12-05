@@ -101,7 +101,7 @@ def _preexec(memory_mb: int, output_kb: int):
             limits.setrlimit(limits.RLIMIT_FSIZE, (file_size, file_size))
             limits.setrlimit(limits.RLIMIT_NOFILE, (64, 64))
             limits.setrlimit(limits.RLIMIT_NPROC, (32, 32))
-            os.setsid()  # type: ignore[attr-defined]
+            getattr(os, "setsid", lambda: None)()
         except Exception:
             pass
 
@@ -169,7 +169,7 @@ class _WindowsJob:
         if self.handle is None:
             return
         with contextlib.suppress(Exception):
-            self._kernel32.AssignProcessToJobObject(self.handle, int(process._handle))  # type: ignore[attr-defined]
+            self._kernel32.AssignProcessToJobObject(self.handle, int(getattr(process, "_handle", 0)))
 
     def kill(self) -> None:
         if self.handle is not None:
@@ -221,7 +221,7 @@ def _run_process(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         preexec_fn=_preexec(memory_mb, output_kb) if os.name != "nt" else None,
-        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0,
     )
     job.assign(process)
     cap = output_kb * 1024
