@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+/dist/
+.coverage
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+
+# Web
+web/node_modules/
+web/dist/
+web/test-results/
+
+# Local data and secrets
+.pattern-home/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+logs/
+backups/
+exports/

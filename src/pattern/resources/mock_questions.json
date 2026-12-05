@@ -1,0 +1,24 @@
+{
+  "two-pointers": {
+    "opening": "Let's do a mock interview for a two-pointers problem. Talk through your approach before you code.",
+    "questions": [
+      "When would you choose two pointers over a hash map?",
+      "How do you prove the pointer movement does not skip the optimal answer?",
+      "What invariant holds at the start of each loop iteration?",
+      "How would you handle duplicates if the input were not sorted?",
+      "What is the time and space complexity of your approach, and why?"
+    ],
+    "followups": [
+      "What is the smallest input that breaks your invariant?",
+      "If the array were a stream, would your approach still work?",
+      "How would you test this beyond the examples?"
+    ],
+    "rubric": ["clarified the problem", "stated an invariant", "analysed complexity", "handled edge cases", "communicated trade-offs"]
+  },
+  "arrays": {
+    "opening": "Let's warm up on arrays. Explain your approach before coding.",
+    "questions": ["What is the invariant?", "What is the complexity?", "Which edge case is easiest to miss?"],
+    "followups": ["Can you do it in one pass?", "What if the input is empty?"],
+    "rubric": ["clarified the problem", "stated an invariant", "analysed complexity", "handled edge cases", "communicated trade-offs"]
+  }
+}
