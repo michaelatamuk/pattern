@@ -20,6 +20,17 @@ def graph(ctx: Context) -> PatternGraph:
     return PatternGraph.from_records(ctx.patterns.all_patterns(), ctx.patterns.edges())
 
 
+def _continuations(levels: dict[str, str], pattern_graph: PatternGraph) -> set[str]:
+    """Patterns whose hard prerequisite is already practiced."""
+    rank = {"untested": 0, "learning": 1, "practiced": 2, "transferred": 3, "mastered": 4}
+    practiced = {pid for pid, level in levels.items() if rank.get(level, 0) >= rank["practiced"]}
+    return {
+        edge.target
+        for edge in pattern_graph.edges
+        if edge.strength == "hard" and edge.source in practiced
+    }
+
+
 def generate_plan(ctx: Context) -> dict[str, Any]:
     profile = ctx.profile.get()
     if not profile:
@@ -30,6 +41,7 @@ def generate_plan(ctx: Context) -> dict[str, Any]:
     pattern_graph = graph(ctx)
     order = pattern_graph.learning_order(levels)
     available = {str(item["primary_pattern"]) for item in ctx.problems.list()}
+    continuations = _continuations(levels, pattern_graph)
 
     def has_problems(pattern_id: str) -> bool:
         return pattern_id in available
@@ -46,6 +58,7 @@ def generate_plan(ctx: Context) -> dict[str, Any]:
                 },
             )["ready"]
             else 1,
+            0 if pattern_id in continuations else 1,
             0 if has_problems(pattern_id) else 1,
         ),
     )
@@ -93,10 +106,18 @@ def next_pattern(ctx: Context) -> str:
     candidates = list(dict.fromkeys(candidates + order))
     available = {str(problem["primary_pattern"]) for problem in ctx.problems.list()}
     rank = {"untested": 0, "learning": 1, "practiced": 2, "transferred": 3, "mastered": 4}
+    continuations = _continuations(levels, graph(ctx))
     with_content = [pattern_id for pattern_id in candidates if pattern_id in available]
     if with_content:
-        # Least-mastered topic first; stable order breaks ties by plan order.
-        return min(with_content, key=lambda pattern_id: rank.get(levels.get(pattern_id, "untested"), 0))
+        # Least-mastered topic first; a direct continuation of something practiced
+        # beats an unrelated topic; plan order breaks the remaining ties.
+        return min(
+            with_content,
+            key=lambda pattern_id: (
+                rank.get(levels.get(pattern_id, "untested"), 0),
+                0 if pattern_id in continuations else 1,
+            ),
+        )
     return order[0] if order else "two-pointers"
 
 

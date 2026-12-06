@@ -67,10 +67,10 @@ def test_next_pattern_moves_to_an_unpractised_topic(ready_ctx):
 
     assert next_pattern(ready_ctx) == "two-pointers"
     _solve(ready_ctx)
-    following = next_pattern(ready_ctx)
-    assert following != "two-pointers"
-    assert progress.levels(ready_ctx)[following] == "untested"
-    assert ready_ctx.problems.list(pattern_id=following)
+    # Sliding window is the hard continuation of two pointers and must win over an
+    # unrelated ready topic such as binary search.
+    assert next_pattern(ready_ctx) == "sliding-window"
+    assert progress.levels(ready_ctx)["sliding-window"] == "untested"
 
 
 def test_plan_requires_profile(ctx):
