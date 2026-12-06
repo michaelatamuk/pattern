@@ -101,6 +101,12 @@ class ModelSettingsIn(BaseModel):
     model: str = ""
 
 
+class MasteryNoteIn(BaseModel):
+    user_confidence: int | None = None
+    user_override_level: str = ""
+    note: str = ""
+
+
 class VariantGenerateIn(BaseModel):
     pattern_id: str = "two-pointers"
     parent_problem_id: str = ""

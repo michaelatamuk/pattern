@@ -62,6 +62,7 @@ from .schemas import (
     MockCreateIn,
     MockFinishIn,
     ModelSettingsIn,
+    MasteryNoteIn,
     ProblemIn,
     ProfileIn,
     ReportExportIn,
@@ -258,6 +259,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             for item in ctx.variants.list_for_pattern(pattern_id)
         ]
         return card
+
+    @app.put("/api/patterns/{pattern_id}/note")
+    def put_pattern_note(pattern_id: str, body: MasteryNoteIn) -> dict[str, Any]:
+        return mastery_service.set_note(ctx, pattern_id, body.model_dump())
 
     @app.get("/api/problems")
     def problems(pattern_id: str = "", difficulty: str = "") -> dict[str, Any]:

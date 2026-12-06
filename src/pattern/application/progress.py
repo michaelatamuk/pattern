@@ -48,6 +48,38 @@ def all_mastery(ctx: Context) -> list[dict[str, Any]]:
     return [pattern_mastery(ctx, str(pattern["id"])) for pattern in ctx.patterns.all_patterns()]
 
 
+def set_note(ctx: Context, pattern_id: str, data: dict[str, Any]) -> dict[str, Any]:
+    """The learner's own confidence and override, kept apart from evidence."""
+    from ..domain.errors import NotFound, Validation
+    from ..domain.mastery import LEVELS
+
+    if ctx.patterns.get(pattern_id) is None:
+        raise NotFound("Pattern")
+    confidence = data.get("user_confidence")
+    if confidence is not None:
+        confidence = int(confidence)
+        if not 1 <= confidence <= 5:
+            raise Validation("Confidence must be between 1 and 5.")
+    level = str(data.get("user_override_level") or "")
+    if level and level not in LEVELS:
+        raise Validation(f"Unknown level: {level}")
+    ctx.mastery_notes.upsert(
+        pattern_id,
+        {
+            "user_confidence": confidence,
+            "user_override_level": level,
+            "note": str(data.get("note") or "")[:2000],
+        },
+    )
+    ctx.audit(
+        "mastery.note_updated",
+        "pattern",
+        pattern_id,
+        {"confidence": confidence, "override": level},
+    )
+    return pattern_mastery(ctx, pattern_id)
+
+
 def weak_patterns(ctx: Context, limit: int = 5) -> list[dict[str, Any]]:
     cards = [card for card in all_mastery(ctx) if card["level"] != "untested"]
     cards.sort(key=lambda card: (card["score"], card["pattern"]["name"]))

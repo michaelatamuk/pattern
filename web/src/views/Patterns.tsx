@@ -1,13 +1,48 @@
-import { useState } from "react";
-import { Card, ErrorBox, MasteryBadge, MasteryCard, Pill, SectionHead, Spinner } from "../components";
+import { useEffect, useState } from "react";
+import { api, errorMessage } from "../api";
+import { Button, Card, ErrorBox, MasteryBadge, MasteryCard, Pill, SectionHead, Spinner } from "../components";
 import { useApi } from "../hooks";
 import { navigate } from "../router";
 import type { MasteryCard as MasteryCardType } from "../types";
+
+const LEVELS = ["", "untested", "learning", "practiced", "transferred", "mastered"];
 
 export function PatternsView({ id }: { id?: string }) {
   const list = useApi<{ patterns: MasteryCardType[]; edges: any[] }>("/api/patterns");
   const detail = useApi<MasteryCardType>(id ? `/api/patterns/${id}` : null);
   const [filter, setFilter] = useState("all");
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [override, setOverride] = useState("");
+  const [note, setNote] = useState("");
+  const [saved, setSaved] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const card = id ? detail.data : null;
+
+  useEffect(() => {
+    if (!card) return;
+    setConfidence(card.user_confidence ?? null);
+    setOverride(card.user_override_level ?? "");
+    setNote(card.note ?? "");
+  }, [id, card?.user_confidence, card?.user_override_level, card?.note]);
+
+  const saveNote = async () => {
+    if (!id) return;
+    setBusy(true);
+    try {
+      await api.put(`/api/patterns/${id}/note`, {
+        user_confidence: confidence,
+        user_override_level: override,
+        note,
+      });
+      setSaved("Saved. Your read sits next to the computed level.");
+      detail.reload();
+    } catch (reason) {
+      setSaved(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (list.loading && !list.data) return <Spinner label="Loading pattern graph" />;
   if (list.error) return <ErrorBox message={list.error} />;
@@ -15,7 +50,6 @@ export function PatternsView({ id }: { id?: string }) {
   if (id) {
     if (detail.loading && !detail.data) return <Spinner label="Loading pattern" />;
     if (detail.error) return <ErrorBox message={detail.error} />;
-    const card = detail.data;
     if (!card) return null;
     return (
       <div className="stack">
@@ -47,6 +81,42 @@ export function PatternsView({ id }: { id?: string }) {
             </div>
           </Card>
         </div>
+        <Card>
+          <SectionHead
+            eyebrow="your read"
+            title="Confidence and override"
+            aside={<Pill>not evidence</Pill>}
+          />
+          <div className="form-grid">
+            <label>Confidence (1–5, 0 = not set)
+              <input
+                type="range"
+                min={0}
+                max={5}
+                value={confidence ?? 0}
+                onChange={(event) => setConfidence(Number(event.target.value) || null)}
+              />
+            </label>
+            <label>Your override
+              <select value={override} onChange={(event) => setOverride(event.target.value)}>
+                {LEVELS.map((level) => (
+                  <option key={level || "none"} value={level}>{level || "no override"}</option>
+                ))}
+              </select>
+            </label>
+            <label className="wide">Note
+              <textarea rows={2} value={note} onChange={(event) => setNote(event.target.value)} placeholder="What feels shaky? What would prove it?" />
+            </label>
+          </div>
+          <div className="row-actions">
+            <Button onClick={saveNote} disabled={busy}>Save my read</Button>
+            {saved && <span className="muted small">{saved}</span>}
+          </div>
+          <p className="muted small">
+            The computed level never changes. Your override is shown next to it and is not evidence.
+          </p>
+        </Card>
+
         <Card>
           <SectionHead eyebrow="evidence" title="What is behind this level" />
           {card.components.length === 0 ? <p className="muted">No evidence yet. Practice this pattern to start.</p> : (

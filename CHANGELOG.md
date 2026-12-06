@@ -20,6 +20,8 @@
 - Fourth pattern end to end: stacks, with nested brackets and a monotonic stack.
 - Mixed warm-up in Review: name the pattern behind a problem; it never writes
   mastery evidence.
+- A pattern page records the learner's confidence, an optional override and a note,
+  kept apart from evidence.
 - Practice picker follows the plan topic; the planner prefers a direct continuation.
 - Playwright smoke over Today, Dojo, Review, Report and Patterns, with a throwaway
   data home.

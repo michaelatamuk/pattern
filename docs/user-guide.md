@@ -59,6 +59,10 @@ Levels:
 
 More than two hints caps at practiced; a failed variant marks the pattern for review.
 
+On a pattern page you can also record **your own read**: a confidence from 1 to 5, an
+optional override level, and a short note. It is shown next to the computed level and
+is never treated as evidence.
+
 ## Review
 
 Reviews are per pattern at 1, 3, 7 and 21 days. A pass expands the interval, a lapse
