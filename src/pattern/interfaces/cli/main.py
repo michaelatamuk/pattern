@@ -8,6 +8,7 @@ import sys
 import threading
 import webbrowser
 from pathlib import Path
+from typing import Any
 
 from ... import __version__
 from ...application import approvals as approval_service
@@ -126,6 +127,15 @@ def build_parser() -> argparse.ArgumentParser:
     finish = practice_sub.add_parser("finish")
     finish.add_argument("session_id")
     finish.add_argument("--complexity", default="")
+    dojo_show = practice_sub.add_parser("dojo", help="Show the current dojo step")
+    dojo_show.add_argument("session_id")
+    dojo_answer = practice_sub.add_parser("answer", help="Answer a dojo step")
+    dojo_answer.add_argument("session_id")
+    dojo_answer.add_argument("--step", required=True, choices=["goal", "invariant", "move", "explain"])
+    dojo_answer.add_argument("--text", default=None)
+    dojo_answer.add_argument("--choice", type=int, default=None)
+    dojo_answer.add_argument("--move", default=None, choices=["left", "right", "both"])
+    dojo_answer.add_argument("--lines", default=None, help="For explain: three answers separated by |")
 
     review = sub.add_parser("review", help="Show or complete due reviews")
     review_sub = review.add_subparsers(dest="review_command")
@@ -306,6 +316,25 @@ def _cmd_practice(ctx: Context, args: argparse.Namespace) -> int:
         return 0
     if command == "finish":
         print(json.dumps(practice.finish_session(ctx, args.session_id, complexity=args.complexity), indent=2))
+        return 0
+    if command in {"dojo", "answer"}:
+        from ...application import dojo
+
+        if command == "dojo":
+            print(json.dumps(dojo.state(ctx, args.session_id)["dojo"], indent=2))
+            return 0
+        if args.text is not None:
+            value: Any = args.text
+        elif args.choice is not None:
+            value = args.choice
+        elif args.move is not None:
+            value = args.move
+        elif args.lines is not None:
+            value = [part.strip() for part in args.lines.split("|")]
+        else:
+            print("error: pass --text, --choice, --move or --lines", file=sys.stderr)
+            return 2
+        print(json.dumps(dojo.answer(ctx, args.session_id, args.step, value), indent=2))
         return 0
     return 2
 

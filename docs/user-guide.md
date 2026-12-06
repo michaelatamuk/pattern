@@ -118,6 +118,11 @@ problem with your own tests. Do not import content you do not have the right to 
 pattern today
 pattern plan --generate
 pattern practice start --problem prob_pair_sum_sorted
+pattern practice dojo ses_...
+pattern practice answer ses_... --step goal --text "Find two indices whose sum is the budget"
+pattern practice answer ses_... --step invariant --choice 0
+pattern practice answer ses_... --step move --move right
+pattern practice answer ses_... --step explain --lines "why sorted|O(n)|empty input"
 pattern practice test ses_... --file solution.py
 pattern practice hint ses_...
 pattern practice explain ses_... --text "..." --counterfactual "..."
