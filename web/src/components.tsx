@@ -154,6 +154,12 @@ export function MasteryCard({ card }: { card: MasteryCard }) {
         ))}
       </div>
       <div className="muted small">{card.evidence_count} evidence item(s){card.next_review_at ? ` · review ${new Date(card.next_review_at).toLocaleDateString()}` : ""}</div>
+      {(card.user_confidence || card.user_override_level) && (
+        <div className="muted small">
+          your read: {card.user_confidence ? `confidence ${card.user_confidence}/5` : "no confidence"}
+          {card.user_override_level ? ` · override ${card.user_override_level}` : ""}
+        </div>
+      )}
       {card.reasons.length > 0 && <ul className="reasons">{card.reasons.slice(0, 3).map((reason) => <li key={reason}>{reason}</li>)}</ul>}
     </Card>
   );
