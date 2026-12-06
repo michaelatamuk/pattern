@@ -183,6 +183,30 @@ def test_approval_interrupt_does_not_execute(api_client, client_headers):
         service_module.provider_from_settings = original
 
 
+def test_model_key_is_write_only_and_encrypted(api_client, client_headers):
+    saved = api_client.put(
+        "/api/settings/model",
+        headers=client_headers,
+        json={"api_key": "sk-live-abcdef123456", "base_url": "https://api.example.com/v1", "model": "demo-model"},
+    ).json()
+    assert saved["model"]["key_configured"]
+    assert saved["model"]["secret"]["source"] == "local"
+
+    body = api_client.get("/api/settings", headers=client_headers).text
+    assert "sk-live" not in body
+    assert "ciphertext" not in body
+
+    ctx = api_client.app.state.ctx
+    row = ctx.ops.get_setting("secret:model_api_key")
+    assert row and row.get("ciphertext")
+    assert "sk-live" not in row["ciphertext"]
+    assert ctx.model_key() == "sk-live-abcdef123456"
+
+    removed = api_client.delete("/api/settings/model", headers=client_headers).json()
+    assert not removed["model"]["key_configured"]
+    assert ctx.model_key() == ""
+
+
 def test_fetcher_ssrf_guard_unit():
     import pytest
 
