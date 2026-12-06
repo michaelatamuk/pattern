@@ -28,6 +28,9 @@ def _call(name, **arguments):
 
 
 def test_tool_contract_success_and_validation(ctx):
+    from pattern.application import profile
+
+    profile.update(ctx, {"target_role": "backend"})
     tools = {tool.name: tool for tool in build_tools(ctx)}
     brief = tools["get_today_brief"].fn()
     assert brief["ok"] and brief["data"]["mission"]

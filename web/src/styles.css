@@ -474,6 +474,22 @@ label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
 }
 .week-item strong { font-size: 13px; }
 
+/* First run */
+.onboarding { display: grid; gap: 12px; }
+.onboarding-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.onboarding-steps div {
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 12px; display: grid; gap: 6px;
+}
+.onboarding-steps strong {
+  font: 600 13px var(--mono); color: var(--moss);
+  width: 22px; height: 22px; display: grid; place-items: center;
+  border: 1px solid color-mix(in srgb, var(--moss) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+.onboarding-steps span { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 900px) { .onboarding-steps { grid-template-columns: 1fr 1fr; } }
+
 /* Evidence receipts and report claim cards */
 .receipts { display: grid; gap: 6px; }
 .receipt {

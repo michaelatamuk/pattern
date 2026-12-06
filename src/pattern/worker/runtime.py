@@ -32,6 +32,11 @@ class WorkerRuntime:
         results: dict[str, Any] = {"date": today_key()}
         try:
             results["reconciled_runs"] = self.ctx.agent.reconcile()
+            if not self.ctx.profile.get():
+                results["skipped"] = "no profile yet"
+                self.ctx.ops.renew_lease(self.holder, ttl_seconds=1800)
+                self.ctx.ops.finish_ops_run(ops_id, "ok", results)
+                return {"ok": True, **results}
             mission = ensure_today(self.ctx)
             results["mission_id"] = mission["id"]
             due = self.ctx.reviews.due(limit=50)

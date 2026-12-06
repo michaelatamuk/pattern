@@ -48,7 +48,7 @@ export type Brief = {
   date: string;
   profile: Profile | null;
   plan: any;
-  mission: Mission;
+  mission: Mission | null;
   due_reviews: any[];
   weak_patterns: MasteryCard[];
   readiness: { score: number; label: string; note?: string };

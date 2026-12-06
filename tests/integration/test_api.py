@@ -183,6 +183,22 @@ def test_approval_interrupt_does_not_execute(api_client, client_headers):
         service_module.provider_from_settings = original
 
 
+def test_brief_without_profile_has_no_mission(api_client, client_headers):
+    brief = api_client.get("/api/brief/today", headers=client_headers).json()
+    assert brief["profile"] is None
+    assert brief["mission"] is None
+    assert brief["plan"] is None
+
+
+def test_worker_skips_until_a_goal_exists(ctx):
+    from pattern.worker.runtime import WorkerRuntime
+
+    result = WorkerRuntime(ctx).run_once()
+    assert result["ok"]
+    assert result.get("skipped") == "no profile yet"
+    assert ctx.missions.list() == []
+
+
 def test_model_key_is_write_only_and_encrypted(api_client, client_headers):
     saved = api_client.put(
         "/api/settings/model",

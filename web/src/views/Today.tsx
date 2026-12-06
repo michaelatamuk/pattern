@@ -12,11 +12,39 @@ export function TodayView({ notify }: { notify: (message: string) => void }) {
   if (error) return <ErrorBox message={error} />;
   if (!data) return null;
 
+  if (!data.profile) {
+    return (
+      <div className="stack">
+        <div className="hero">
+          <div>
+            <div className="eyebrow">first run</div>
+            <h1>Set a goal, get a loop</h1>
+            <p className="lede">
+              Tell Pattern the role, the timeline and the hours. It builds a plan by pattern,
+              then gives you one small thing to do today.
+            </p>
+          </div>
+          <Button onClick={() => navigate("/plan")}><Icon name="arrow" size={14} /> Set your goal</Button>
+        </div>
+        <Card className="onboarding">
+          <div className="onboarding-steps">
+            <div><strong>1</strong><span>Pick a role and a deadline.</span></div>
+            <div><strong>2</strong><span>Start with two pointers.</span></div>
+            <div><strong>3</strong><span>Answer one question at a time.</span></div>
+            <div><strong>4</strong><span>Prove it with code, then in your own words.</span></div>
+          </div>
+          <p className="muted small">No account, no cloud, no model key required.</p>
+        </Card>
+      </div>
+    );
+  }
+
   const mission = data.mission;
   const patternId = mission?.plan?.[0]?.pattern_id || "";
   const card = (patterns.data?.patterns || []).find((item) => item.pattern.id === patternId);
 
   const advance = async (stepId: string) => {
+    if (!mission) return;
     try {
       await api.post(`/api/missions/${mission.id}/steps/${stepId}/advance`);
       reload();

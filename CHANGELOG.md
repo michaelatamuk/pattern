@@ -22,6 +22,8 @@
   mastery evidence.
 - A pattern page records the learner's confidence, an optional override and a note,
   kept apart from evidence.
+- First run is a real onboarding: without a goal there is no mission, the worker
+  waits, and Today explains the four steps before asking anything.
 - Practice picker follows the plan topic; the planner prefers a direct continuation.
 - Playwright smoke over Today, Dojo, Review, Report and Patterns, with a throwaway
   data home. It walks a full dojo session to recorded evidence and gates report

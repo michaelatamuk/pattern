@@ -156,7 +156,7 @@ def brief(ctx: Context) -> dict[str, Any]:
 
     profile = ctx.profile.get()
     plan = ctx.plans.current()
-    mission = ensure_today(ctx)
+    mission = ensure_today(ctx) if profile else None
     due = ctx.reviews.due(limit=20)
     return {
         "date": local_today(ctx.settings.timezone),
