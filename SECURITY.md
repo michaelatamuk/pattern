@@ -40,9 +40,9 @@ people. A container or VM option is future work.
   address for the connection, revalidates redirects, accepts only http(s), strips
   credentials and caps size/time/content type.
 - The fetcher is not an agent tool. The agent cannot browse or fetch.
-- Imported problem text is data, never instructions. Prompt-injection tests assert
-  that injected text cannot trigger an outbound action, fabricate evidence or
-  escalate hints.
+- Imported problem text is data, never instructions. Tests assert that injected text
+  cannot trigger an export or execution, that the agent has no approve/execute tool,
+  and that a hint level cannot be requested directly.
 
 ## Approvals
 

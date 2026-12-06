@@ -28,6 +28,9 @@
   export behind an approval.
 - The dojo no longer writes an explanation automatically after tests; the proof
   step is always written by the learner.
+- Prompt-injection test: injected problem text may make the model request an export,
+  but the run only waits for approval and nothing is written. The agent has no
+  approve or execute tool.
 - The OpenAI-compatible path is tested over real HTTP against a local fake server,
   including a tool call and the trace.
 - Judge results are written to a file, removing an output-capture race; a 60-run
