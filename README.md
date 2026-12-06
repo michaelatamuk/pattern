@@ -144,6 +144,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and known limits.
 pytest -q          # no network, no live model
 ruff check src tests
 mypy
+pattern verify-content   # every reference passes; every variant is discriminative
 cd web && npm run build
 ```
 

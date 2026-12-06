@@ -16,6 +16,7 @@ pattern init --demo
 pytest -q
 ruff check src tests
 mypy
+pattern init --demo && pattern verify-content
 cd web && npm run build
 ```
 

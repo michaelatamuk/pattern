@@ -66,6 +66,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "export":
             print(json.dumps(data_service.export_all(ctx), indent=2))
             return 0
+        if args.command == "verify-content":
+            from ...application.catalogue_check import verify
+
+            result = verify(ctx)
+            print(
+                f"checked {result['problems_checked']} problems and "
+                f"{result['variants_checked']} variants"
+            )
+            for issue in result["issues"]:
+                print(f"  {issue['kind']}: {issue['id']} — {issue['detail']}")
+            print("ok" if result["ok"] else "issues found")
+            return 0 if result["ok"] else 1
         parser.print_help()
         return 2
     except PatternError as exc:
@@ -177,6 +189,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("backup", help="Back up the SQLite database")
     sub.add_parser("export", help="Export local data as JSON")
+    sub.add_parser(
+        "verify-content",
+        help="Check that every problem reference passes and every variant is discriminative",
+    )
     return parser
 
 

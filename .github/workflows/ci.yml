@@ -31,6 +31,10 @@ jobs:
         env:
           PYTHONPATH: ""
         run: pytest -q --cov=pattern --cov-report=term-missing
+      - name: Content integrity
+        run: |
+          python -m pattern --home "$RUNNER_TEMP/pattern-ci" init
+          python -m pattern --home "$RUNNER_TEMP/pattern-ci" verify-content
 
   web:
     name: Web · typecheck and build
