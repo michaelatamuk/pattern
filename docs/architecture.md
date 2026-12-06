@@ -122,6 +122,26 @@ editor appears only after the reasoning steps. The existing session flow (judge,
 explanation, evidence) runs between the move and the proof step, so the dojo never
 replaces the evidence ledger.
 
+## Verification
+
+| Layer | What runs |
+|---|---|
+| Domain | pure rules: graph, mastery projection, hints, claims, approvals, scheduler, dojo |
+| Adapters | judge (pass, fail, timeout, output bomb, spawn retry), fetcher (SSRF, redirects), providers (SDK parsing) |
+| Application | profile → plan → mission → dojo → tests → evidence → review → report |
+| API | health/ready, auth header, error shape, one mutation per resource, write-only model key |
+| Tools | success, validation error, budget, trace, variant verification |
+| HITL | question and approval resume, stale hash, agent-cannot-approve |
+| Worker | lease, idempotent catch-up, retention |
+| Provider wire | real HTTP against a local fake OpenAI-compatible server, tool call then answer |
+| Browser | Playwright smoke over Today, Dojo, Review, Report, Patterns with a throwaway home |
+| Content | `pattern verify-content`: every reference passes, every variant is discriminative |
+
+The judge writes per-case results to a file rather than stdout, which removes an
+output-capture race; `pytest tests/unit/test_judge.py` covers the failure paths and a
+60-run stress loop is clean. CI runs lint, types, tests, content verification, the
+web build, the browser smoke and a dependency audit.
+
 ## Agent runtime
 `ReActAgent` takes a provider, typed tools, iteration and tool-call budgets and hooks
 for messages and tool calls. Every model turn and tool result is appended to the run

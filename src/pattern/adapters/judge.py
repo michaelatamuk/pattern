@@ -26,7 +26,7 @@ from ..domain.judge import JudgeReport, TestResult, validate_tests
 _MB = 1024 * 1024
 
 _HARNESS = r'''
-import contextlib, json, sys, traceback
+import contextlib, json, sys
 
 class CappedWriter:
     def __init__(self, limit=8192):
@@ -67,8 +67,8 @@ for case in spec["cases"]:
             "actual": None,
             "error": (type(exc).__name__ + ": " + str(exc))[:500],
         })
-sys.__stdout__.write(json.dumps(results))
-sys.__stdout__.flush()
+with open("results.json", "w", encoding="utf-8") as handle:
+    json.dump(results, handle)
 '''
 
 
@@ -317,13 +317,21 @@ class Judge:
                     duration_ms=duration,
                     timed_out=True,
                 )
-            try:
-                raw = json.loads(stdout)
-            except json.JSONDecodeError:
+            results_path = workdir / "results.json"
+            if not results_path.is_file():
                 return JudgeReport(
                     ok=False,
                     total=len(tests["cases"]),
                     error=(stderr or stdout or f"Judge exited with {code_exit}")[:2000],
+                    duration_ms=duration,
+                )
+            try:
+                raw = json.loads(results_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                return JudgeReport(
+                    ok=False,
+                    total=len(tests["cases"]),
+                    error=(stderr or "The judge wrote unreadable results.")[:2000],
                     duration_ms=duration,
                 )
             results = [

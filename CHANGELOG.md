@@ -21,6 +21,12 @@
 - Mixed warm-up in Review: name the pattern behind a problem; it never writes
   mastery evidence.
 - Practice picker follows the plan topic; the planner prefers a direct continuation.
+- Playwright smoke over Today, Dojo, Review, Report and Patterns, with a throwaway
+  data home.
+- The OpenAI-compatible path is tested over real HTTP against a local fake server,
+  including a tool call and the trace.
+- Judge results are written to a file, removing an output-capture race; a 60-run
+  stress check is clean.
 - Judge retries once on an infrastructure failure and waits ten seconds by default;
   a wrong answer is never retried.
 - Today rebuilt around one mission and a proof card; Report claims are stamped
