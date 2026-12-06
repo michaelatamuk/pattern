@@ -15,6 +15,8 @@
   still win.
 - Second pattern end to end: sliding window with two original problems, dojo
   scenarios and verified variants.
+- Third pattern end to end: binary search, including searching a monotone predicate
+  (smallest capacity) rather than an index.
 - Judge retries once on an infrastructure failure and waits ten seconds by default;
   a wrong answer is never retried.
 - Today rebuilt around one mission and a proof card; Report claims are stamped

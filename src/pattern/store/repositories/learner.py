@@ -117,7 +117,7 @@ class PlanRepo:
             return None
         row = hydrate(row, "focus")
         row["items"] = self.db.query(
-            "SELECT * FROM plan_item WHERE plan_id = ? ORDER BY week, id", (plan_id,)
+            "SELECT * FROM plan_item WHERE plan_id = ? ORDER BY week, rowid", (plan_id,)
         )
         return row
 

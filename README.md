@@ -100,10 +100,10 @@ dashboard, or someone who wants the answer in the first minute.
 
 ## Status, honestly
 
-Pattern is an early local-first prototype. Two patterns are complete end to end:
-two pointers (five original problems) and sliding window (two), with seven verified
-transfer variants, hints, judge, explanation, review, mastery, report,
-approval-gated export, a text mock and a mistake journal. The web UI is mid-redesign
+Pattern is an early local-first prototype. Three patterns are complete end to end:
+two pointers (five original problems), sliding window (two) and binary search (two),
+with nine verified transfer variants, hints, judge, explanation, review, mastery,
+report, approval-gated export, a text mock and a mistake journal. The web UI is mid-redesign
 toward the one-question-at-a-time dojo; Today and Report are next.
 
 Known limits:

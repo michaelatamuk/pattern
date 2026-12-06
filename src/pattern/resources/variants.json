@@ -488,6 +488,133 @@
         ]
       },
       "reference_solution": "def longest_run_at_most_two(tags):\n    counts = {}\n    left = 0\n    best = 0\n    for right, tag in enumerate(tags):\n        counts[tag] = counts.get(tag, 0) + 1\n        while counts[tag] > 2:\n            counts[tags[left]] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n"
+    },
+    {
+      "parent_problem_id": "prob_first_at_or_above",
+      "pattern_id": "binary-search",
+      "surface": "Find the last price at or below a ceiling.",
+      "difficulty": "easy",
+      "statement": "A shelf is sorted by price. Return the index of the last price that is at most `ceiling`, or -1 if every price is above it.",
+      "tests": {
+        "kind": "function",
+        "entry": "last_at_or_below",
+        "cases": [
+          {
+            "name": "middle",
+            "args": [
+              [
+                1,
+                3,
+                5,
+                7
+              ],
+              5
+            ],
+            "expected": 2
+          },
+          {
+            "name": "empty",
+            "args": [
+              [],
+              5
+            ],
+            "expected": -1
+          },
+          {
+            "name": "too low",
+            "args": [
+              [
+                2,
+                4,
+                6
+              ],
+              1
+            ],
+            "expected": -1
+          },
+          {
+            "name": "all equal",
+            "args": [
+              [
+                2,
+                2,
+                2
+              ],
+              2
+            ],
+            "expected": 2
+          },
+          {
+            "name": "past the last",
+            "args": [
+              [
+                1,
+                2,
+                3
+              ],
+              9
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "reference_solution": "def last_at_or_below(prices, ceiling):\n    lo, hi = 0, len(prices)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if prices[mid] <= ceiling:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo - 1 if lo > 0 else -1\n"
+    },
+    {
+      "parent_problem_id": "prob_min_ship_capacity",
+      "pattern_id": "binary-search",
+      "surface": "Choose a rate instead of a capacity.",
+      "difficulty": "medium",
+      "statement": "A server processes one pile per hour up to `speed` units. Given pile sizes and a time limit `hours`, return the smallest integer speed that clears every pile in time. Empty input means 0.",
+      "tests": {
+        "kind": "function",
+        "entry": "min_speed",
+        "cases": [
+          {
+            "name": "mixed",
+            "args": [
+              [
+                7,
+                15,
+                6,
+                3
+              ],
+              6
+            ],
+            "expected": 7
+          },
+          {
+            "name": "single pile",
+            "args": [
+              [
+                5
+              ],
+              3
+            ],
+            "expected": 2
+          },
+          {
+            "name": "two piles",
+            "args": [
+              [
+                1,
+                1
+              ],
+              2
+            ],
+            "expected": 1
+          },
+          {
+            "name": "empty",
+            "args": [
+              [],
+              1
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "reference_solution": "def min_speed(piles, hours):\n    if not piles:\n        return 0\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        needed = sum((pile + mid - 1) // mid for pile in piles)\n        if needed <= hours:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n"
     }
   ]
 }

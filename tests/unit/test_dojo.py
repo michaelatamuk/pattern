@@ -100,7 +100,7 @@ def test_packaged_content_is_valid():
     data = {}
     for path in sorted(folder.glob("*.json")):
         data.update(json.loads(path.read_text(encoding="utf-8")))
-    assert len(data) == 7
+    assert len(data) == 9
     for problem_id, spec in data.items():
         progress = dojo.progress(spec, {})
         assert progress["next"] == "goal", problem_id

@@ -34,8 +34,8 @@ def _solve(ctx, problem_id="prob_pair_sum_sorted", hints=0, explanation=True):
 
 def test_seeded_catalogue_and_licenses(ctx):
     assert ctx.patterns.count() == 18
-    assert ctx.problems.count() == 7
-    assert ctx.variants.count() == 7
+    assert ctx.problems.count() == 9
+    assert ctx.variants.count() == 9
     for problem in ctx.problems.list():
         assert problem["license"], problem["id"]
         assert problem["attribution"], problem["id"]
@@ -62,11 +62,15 @@ def test_plan_and_today(ready_ctx):
 
 
 def test_next_pattern_moves_to_an_unpractised_topic(ready_ctx):
+    from pattern.application import progress
     from pattern.application.planning import next_pattern
 
     assert next_pattern(ready_ctx) == "two-pointers"
     _solve(ready_ctx)
-    assert next_pattern(ready_ctx) == "sliding-window"
+    following = next_pattern(ready_ctx)
+    assert following != "two-pointers"
+    assert progress.levels(ready_ctx)[following] == "untested"
+    assert ready_ctx.problems.list(pattern_id=following)
 
 
 def test_plan_requires_profile(ctx):

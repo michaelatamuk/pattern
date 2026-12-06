@@ -1,0 +1,111 @@
+{
+  "prob_first_at_or_above": {
+    "hook": "Sorted prices. Find the first one that clears the floor.",
+    "full_problem": "A shelf is sorted by price, cheapest first. Given the sorted list prices and a floor, return the 0-based index of the first price that is at least the floor, or -1 if every price is below it.",
+    "visual": {"kind": "array", "values": [1, 3, 5, 7], "lo": 0, "hi": 3, "target": 5, "label": "lo 0, hi 3, mid 1 → 3 < 5"},
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [["first", "index", "position", "leftmost"], ["floor", "at least", "above", "clear"]],
+        "min_words": 4,
+        "why": "Naming the boundary is the whole problem.",
+        "example": "The index of the first price that is at least the floor, or -1.",
+        "ok": "Yes: the leftmost index that clears the floor."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What stays true about the search range?",
+        "options": [
+          "Everything left of lo is below the floor; everything from hi onward is at least the floor.",
+          "The middle element is always the answer.",
+          "You can stop as soon as any price clears the floor."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "The middle is a test, not the answer; the boundary narrows around it.",
+          "2": "Any price clearing the floor may not be the first one."
+        },
+        "ok": "Right: the answer is the boundary between the two sides."
+      },
+      "move": {
+        "type": "pointer",
+        "prompt": "lo = 0, hi = 3, the middle price is 3 and the floor is 5. Which edge of the range moves?",
+        "correct": "left",
+        "ok": "lo moves to mid + 1: everything up to mid is too cheap.",
+        "wrong": {
+          "right": "Moving hi would keep the too-cheap prices in the range.",
+          "both": "Only the boundary that was proven wrong moves."
+        }
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {"q": "Why can you discard the left half when the middle is too cheap?", "keywords": ["below", "cheap", "sorted", "left", "discard", "smaller"], "hint": "Sorted order puts every earlier price below the middle."},
+          {"q": "Time and space?", "keywords": ["o(log n)", "log", "logarithmic", "o(1)", "constant"], "hint": "One half is removed each step."},
+          {"q": "One edge case.", "keywords": ["empty", "none", "past", "last", "equal", "duplicate"], "hint": "No price reaches the floor."}
+        ],
+        "required": 2,
+        "ok": "That is the boundary argument."
+      }
+    }
+  },
+  "prob_min_ship_capacity": {
+    "hook": "Search the capacity, not the packages. Feasibility is monotone.",
+    "full_problem": "Packages arrive in a fixed order with weights and must ship within days days. Each day you load packages in order until the next one would exceed the ship capacity, then sail. Return the smallest integer capacity that finishes the order within days days.",
+    "visual": {"kind": "array", "values": [1, 2, 3, 4, 5], "lo": 0, "hi": 4, "target": 6, "label": "capacity 6 → [1,2,3] [4] [5] = 3 days"},
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [["smallest", "minimum", "least", "capacity"], ["days", "ship", "deadline", "time"]],
+        "min_words": 4,
+        "why": "The search target is a capacity, not an index.",
+        "example": "The smallest ship capacity that delivers all packages within the days limit.",
+        "ok": "Right: the minimum feasible capacity."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What makes binary search legal here?",
+        "options": [
+          "If a capacity ships in time, every larger capacity also ships in time.",
+          "The capacity equals the average package weight.",
+          "Any split of the packages into days is allowed, so order does not matter."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "The average is not feasible in general; the boundary is what matters.",
+          "2": "Order is fixed: greedily filling each day is the only split."
+        },
+        "ok": "Yes: feasibility is monotone, so the first feasible capacity is the answer."
+      },
+      "move": {
+        "type": "choice",
+        "prompt": "Capacity 6 ships in 3 days and the limit is 3. Where can the answer be?",
+        "options": [
+          "At 6 or somewhere to its left.",
+          "Strictly to the right of 6.",
+          "Exactly 6, no smaller capacity can work."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "A larger capacity cannot be the smallest feasible one.",
+          "2": "Smaller capacities might also fit; that is exactly what you must test."
+        },
+        "ok": "Right: keep 6 as a candidate and search the smaller half."
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {"q": "Why does binary search apply to a number, not an array?", "keywords": ["monotone", "feasible", "larger", "predicate", "boundary"], "hint": "Feasibility only flips once."},
+          {"q": "Time and space?", "keywords": ["o(n log", "log", "n", "sum", "o(1)"], "hint": "Each feasibility check is linear; the search is logarithmic."},
+          {"q": "One edge case.", "keywords": ["single", "one day", "heaviest", "max", "all", "tight"], "hint": "One package, or everything in one day."}
+        ],
+        "required": 2,
+        "ok": "Good: you are searching the boundary of a predicate."
+      }
+    }
+  }
+}
