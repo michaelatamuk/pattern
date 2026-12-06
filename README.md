@@ -103,7 +103,9 @@ dashboard, or someone who wants the answer in the first minute.
 Pattern is an early local-first prototype. Four patterns are complete end to end:
 two pointers (five original problems), sliding window (two), binary search (two) and
 stacks (two), with eleven verified transfer variants, hints, judge, explanation,
-review, mastery, report, approval-gated export, a text mock and a mistake journal. The web UI is mid-redesign
+review, mastery, report, approval-gated export, a text mock and a mistake journal.
+The web UI follows the one-question-at-a-time dojo across Today, Practice, Patterns,
+Review and Report. The web UI is mid-redesign
 toward the one-question-at-a-time dojo; Today and Report are next.
 
 Known limits:
@@ -115,7 +117,6 @@ Known limits:
 - Postgres is a documented seam, not implemented;
 - model-driven paths are covered by a scripted provider; a live-provider
   conformance run is still to be recorded.
-
 ## Under the hood
 
 A modular monolith: pure domain kernel, SQLite with checksummed forward migrations,
@@ -146,6 +147,7 @@ ruff check src tests
 mypy
 pattern verify-content   # every reference passes; every variant is discriminative
 cd web && npm run build
+cd web && npm run e2e     # Playwright smoke over the five primary screens
 ```
 
 Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
