@@ -516,6 +516,16 @@ label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
 }
 .review-chip.active { border-color: var(--ink); background: var(--moss-soft); }
 
+/* Mixed drill */
+.drill-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.drill-prompt {
+  border-left: 2px solid var(--line-strong); padding-left: 12px;
+  color: var(--ink-2); font-size: 14px; line-height: 1.6; margin: 0 0 4px;
+}
+.dojo-option.is-right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.dojo-option.is-dim { opacity: 0.45; }
+.dojo-option-key { text-transform: uppercase; font-size: 9px; }
+
 @media (max-width: 720px) {
   .receipt { grid-template-columns: 1fr; gap: 2px; }
   .receipt b { text-align: left; }

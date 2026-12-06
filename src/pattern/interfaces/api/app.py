@@ -49,6 +49,7 @@ from ...domain.errors import PatternError
 from ...store.migrate import migration_status
 from ...worker.runtime import status as worker_status
 from .dojo_routes import router as dojo_router
+from .drill_routes import router as drill_router
 from .schemas import (
     AgentRunIn,
     DataDeleteIn,
@@ -102,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ctx = ctx
     app.state.agents = agents
     app.include_router(dojo_router)
+    app.include_router(drill_router)
     dist = cfg.static_dir
 
     @app.middleware("http")

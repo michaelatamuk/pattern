@@ -65,6 +65,10 @@ Reviews are per pattern at 1, 3, 7 and 21 days. A pass expands the interval, a l
 resets it to one day. Reviews interleave patterns and never land after your interview
 date. Pick a due review, read the recall prompt, solve the variant from memory, submit.
 
+Above the queue there is a **mixed warm-up**: five problem statements without their
+titles, and you name the pattern each one trains. It is discrimination practice, not
+a score, and it never writes mastery evidence.
+
 ## Mock
 
 **Mock** runs a text interview for a pattern: opening, clarifying questions,

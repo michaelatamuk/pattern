@@ -207,6 +207,21 @@ def test_model_key_is_write_only_and_encrypted(api_client, client_headers):
     assert ctx.model_key() == ""
 
 
+def test_drill_over_http(api_client, client_headers):
+    data = api_client.get("/api/drill?count=3", headers=client_headers).json()
+    assert len(data["questions"]) == 3
+    question = data["questions"][0]
+    assert question["options"]
+    assert "correct" not in question
+    answer = api_client.post(
+        "/api/drill/answer",
+        headers=client_headers,
+        json={"problem_id": question["problem_id"], "pattern_id": question["options"][0]},
+    ).json()
+    assert "correct" in answer
+    assert answer["pattern_id"]
+
+
 def test_fetcher_ssrf_guard_unit():
     import pytest
 

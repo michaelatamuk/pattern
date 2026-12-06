@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "../api";
 import { Button, Card, CodeEditor, Empty, ErrorBox, Icon, Pill, Spinner, TestResults } from "../components";
 import { useApi } from "../hooks";
+import { DrillCard } from "./Drill";
 import type { TestReport } from "../types";
 
 export function ReviewView({ notify }: { notify: (message: string) => void }) {
@@ -58,7 +59,11 @@ export function ReviewView({ notify }: { notify: (message: string) => void }) {
         <Card>
           <Empty title="The queue is empty">Finish a session and Pattern schedules the first review.</Empty>
         </Card>
-      ) : (
+      ) : null}
+
+      <DrillCard notify={notify} />
+
+      {selected && (
         <div className="review-focus">
           <Card className="dojo-card">
             <div className="review-head">
