@@ -276,7 +276,7 @@ def record_explanation(
     if not checks["specific_enough"]:
         feedback.append("Be more specific: tie the explanation to your code.")
     if str(session.get("solution_revealed")):
-        feedback.append("The solution was revealed, so this explanation cannot earn mastery credit.")
+        feedback.append("The solution was revealed, so this explanation cannot count as evidence.")
     rubric = {
         "score": score,
         "max": 5,

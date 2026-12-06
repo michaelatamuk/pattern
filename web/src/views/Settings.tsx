@@ -91,7 +91,7 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
         <Card>
           <SectionHead eyebrow="model" title="Connect a coach model" aside={<Pill tone={model.key_configured ? "good" : "warn"}>{model.key_configured ? "configured" : "offline"}</Pill>} />
           <p className="muted small">
-            Optional. Without a model, the dojo, judge, reviews, mastery and reports still work offline.
+            Optional. Without a model, practice, tests, reviews and reports still work offline.
             A model adds hint phrasing, variant drafts and mock follow-ups.
           </p>
           <div className="form-grid">

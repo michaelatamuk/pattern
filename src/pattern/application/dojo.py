@@ -56,6 +56,7 @@ def state(ctx: Context, session_id: str) -> dict[str, Any]:
             "dojo": None,
             "tests": _tests_view(ctx, session),
             "hint_state": _hint_view(ctx, session_id),
+            "hints": ctx.hints.for_session(session_id),
             "elapsed_seconds": _elapsed(session),
         }
     progress = dojo_domain.progress(spec, answers)
@@ -66,6 +67,7 @@ def state(ctx: Context, session_id: str) -> dict[str, Any]:
         "dojo": progress,
         "tests": _tests_view(ctx, session),
         "hint_state": _hint_view(ctx, session_id),
+        "hints": ctx.hints.for_session(session_id),
         "elapsed_seconds": _elapsed(session),
     }
 
@@ -129,7 +131,17 @@ def _problem_view(problem: dict[str, Any] | None) -> dict[str, Any] | None:
         return None
     return {
         key: problem.get(key)
-        for key in ("id", "title", "difficulty", "attribution", "license", "statement")
+        for key in (
+            "id",
+            "title",
+            "difficulty",
+            "attribution",
+            "license",
+            "statement",
+            "starter_code",
+            "examples",
+            "constraints",
+        )
     }
 
 

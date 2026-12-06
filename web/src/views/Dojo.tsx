@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, errorMessage } from "../api";
-import { Button, Card, CodeEditor, Empty, ErrorBox, Icon, Pill, SectionHead, Spinner, TestResults } from "../components";
+import { Button, Card, CodeEditor, Empty, ErrorBox, Icon, Pill, Prose, SectionHead, Spinner, TestResults } from "../components";
 import { useApi } from "../hooks";
 import type { TestReport } from "../types";
 
@@ -39,14 +39,16 @@ type State = {
   dojo: Dojo | null;
   tests: { kind: string; entry?: string; cases: { name: string }[] };
   hint_state: any;
+  hints: { id: string; level: number; text: string }[];
   elapsed_seconds: number;
 };
 
-const LABELS: Record<string, string> = { goal: "Goal", invariant: "Invariant", move: "Move", explain: "Proof" };
+const LABELS: Record<string, string> = { goal: "Goal", invariant: "Check", move: "Move", explain: "Explain" };
 
-export function DojoView({ sessionId, onExit, notify }: {
+export function DojoView({ sessionId, onExit, onRestart, notify }: {
   sessionId: string;
   onExit: () => void;
+  onRestart: (newSessionId: string) => void;
   notify: (message: string) => void;
 }) {
   const state = useApi<State>(`/api/dojo/${sessionId}`);
@@ -62,8 +64,10 @@ export function DojoView({ sessionId, onExit, notify }: {
 
   useEffect(() => {
     if (!state.data) return;
-    const starter = state.data.problem?.starter_code?.[session?.language] || "";
-    if (!code) setCode(session?.code || starter);
+    const language = session?.language || "python";
+    const codes = state.data.problem?.starter_code || {};
+    const scaffold = codes[`scaffold_${language}`] || codes[language] || "";
+    if (!code) setCode(session?.code || scaffold);
   }, [state.data]);
 
   useEffect(() => {
@@ -85,8 +89,7 @@ export function DojoView({ sessionId, onExit, notify }: {
     if (current?.id === "explain") setDraft(["", "", ""]);
   }, [current?.id]);
 
-  const submit = async (value: any) => {
-    if (!current) return;
+  const submit = async (value: any) => {    if (!current) return;
     setBusy(true);
     try {
       const result = await api.post<any>(`/api/dojo/${sessionId}/answer`, {
@@ -115,14 +118,54 @@ export function DojoView({ sessionId, onExit, notify }: {
     }
   };
 
+  const askHint = async () => {
+    setBusy(true);
+    try {
+      const result = await api.post<any>(`/api/sessions/${sessionId}/hints`);
+      if (!result.allowed) notify(result.reason || "No hint is available right now.");
+      state.reload();
+    } catch (reason) {
+      notify(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restart = async () => {    if (!state.data) return;
+    setBusy(true);
+    try {
+      const data = await api.post<any>("/api/sessions", {
+        problem_id: state.data.problem?.id || "",
+        variant_id: state.data.variant?.id || "",
+      });
+      onRestart(data.session.id);
+    } catch (reason) {
+      notify(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (state.loading && !state.data) return <Spinner label="Opening the dojo" />;
+  if (state.errorStatus === 404) {
+    return (
+      <Card>
+        <Empty
+          title="That session is gone"
+          action={<Button onClick={onExit}>Start today's</Button>}
+        >
+          It was cleared from local data. Your evidence, reviews and reports are unaffected.
+        </Empty>
+      </Card>
+    );
+  }
   if (state.error) return <ErrorBox message={state.error} />;
   if (!state.data) return null;
   if (!dojo) {
     return (
       <Card>
-        <Empty title="No dojo for this problem yet" action={<Button onClick={onExit}>Back to problems</Button>}>
-          This problem is served by the free-form practice view.
+        <Empty title="Practice isn't available for this problem yet" action={<Button onClick={onExit}>Back to practice</Button>}>
+          This problem is served by the simpler practice view.
         </Empty>
       </Card>
     );
@@ -147,12 +190,27 @@ export function DojoView({ sessionId, onExit, notify }: {
         <div className="dojo-meta">
           <Pill tone="info">{session?.pattern_id}</Pill>
           <span className="timer"><Icon name="clock" size={13} /> {format(elapsed)}</span>
-          <Pill tone={session?.hints_used ? "warn" : ""}>{session?.hints_used || 0} hint(s)</Pill>
+          <Pill tone={session?.hints_used ? "warn" : ""}>
+            {session?.hints_used === 0
+              ? "no hints"
+              : session?.hints_used === 1
+                ? "1 hint"
+                : `${session?.hints_used} hints`}
+          </Pill>
+          <Button variant="quiet" onClick={restart} disabled={busy}>Start over</Button>
         </div>
       </header>
 
       <h1 className="dojo-title">{state.data.problem?.title || state.data.variant?.surface || "Practice"}</h1>
       <p className="dojo-hook">{dojo.hook}</p>
+      <p className="muted small">Four short questions, then code. This is not an exam — a wrong answer teaches.</p>
+
+      {current?.id === "goal" && (
+        <Card className="dojo-task">
+          <div className="dojo-step-label">The task</div>
+          <Prose text={state.data.variant?.statement || state.data.problem?.statement || ""} />
+        </Card>
+      )}
 
       {stage === "dojo" && current && current.id !== "explain" && (
         <Card className="dojo-card">
@@ -161,16 +219,28 @@ export function DojoView({ sessionId, onExit, notify }: {
           {current.spec?.why && <p className="dojo-why">{current.spec.why}</p>}
           <Visual visual={dojo.visual} />
           {current.type === "text" && (
-            <div className="dojo-input">
-              <input
-                autoFocus
-                value={draft || ""}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter" && String(draft).trim()) submit(draft); }}
-                placeholder={current.spec?.example ? `e.g. ${current.spec.example}` : "One sentence…"}
-                aria-label={current.prompt}
-              />
-              <Button onClick={() => submit(draft)} disabled={busy || !String(draft).trim()}>Check</Button>
+            <div className="stack-sm">
+              <div className="dojo-input">
+                <input
+                  autoFocus
+                  value={draft || ""}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === "Enter" && String(draft).trim()) submit(draft); }}
+                  placeholder={current.spec?.example ? `e.g. ${current.spec.example}` : "One sentence…"}
+                  aria-label={current.prompt}
+                />
+                <Button onClick={() => submit(draft)} disabled={busy || !String(draft).trim()}>Check</Button>
+              </div>
+              <div className="row-actions">
+                <Button
+                  variant="quiet"
+                  onClick={() => setDraft(current.spec?.example || "")}
+                  disabled={busy || !current.spec?.example}
+                >
+                  Use the example
+                </Button>
+                <span className="muted small">Write it in your own words, or start from the example.</span>
+              </div>
             </div>
           )}
           {current.type === "text" && current.spec?.example && (
@@ -182,8 +252,14 @@ export function DojoView({ sessionId, onExit, notify }: {
           {current.type === "choice" && (
             <div className="dojo-options">
               {(current.spec?.options || []).map((option: string, index: number) => (
-                <button key={index} className="dojo-option" onClick={() => submit(index)} disabled={busy}>
-                  <span className="dojo-option-key">{String.fromCharCode(65 + index)}</span>
+                <button
+                  key={index}
+                  aria-label={option}
+                  className="dojo-option"
+                  onClick={() => submit(index)}
+                  disabled={busy}
+                >
+                  <span className="dojo-option-key" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
                   {option}
                 </button>
               ))}
@@ -193,6 +269,7 @@ export function DojoView({ sessionId, onExit, notify }: {
             <PointerControls visual={dojo.visual} busy={busy} onAnswer={submit} />
           )}
           <Feedback feedback={feedback} />
+          <HintPanel hints={state.data.hints} onAsk={askHint} busy={busy} />
         </Card>
       )}
 
@@ -200,12 +277,24 @@ export function DojoView({ sessionId, onExit, notify }: {
         <Card className="dojo-card">
           <SectionHead
             eyebrow="now the code"
-            title={report?.ok ? "Tests pass. Prove you understand why." : "Write the loop"}
+            title={report?.ok ? "Tests pass. Explain why." : "Write the function"}
             aside={report ? <Pill tone={report.ok ? "good" : "warn"}>{report.passed}/{report.total}</Pill> : undefined}
           />
+          <p className="muted small">
+            Fill the <code># TODO</code> lines inside <code>{state.data.tests.entry || "the function"}</code>.
+            Ctrl+Enter runs the tests; a failing case shows what it expected.
+          </p>
           <CodeEditor value={code} onChange={setCode} language={session?.language || "python"} onSubmit={runTests} onPaste={() => undefined} placeholder="Ctrl+Enter runs tests" />
           <div className="row-actions">
             <Button onClick={runTests} disabled={busy}><Icon name="play" size={14} /> Run tests</Button>
+            <Button variant="quiet" onClick={() => {
+              const language = session?.language || "python";
+              const codes = state.data?.problem?.starter_code || {};
+              setCode(codes[`scaffold_${language}`] || codes[language] || "");
+              setReport(null);
+            }}>
+              Reset to starter
+            </Button>
             <Button variant="quiet" onClick={() => setStage("dojo")}>Back to the questions</Button>
             {report?.ok && (
               <Button variant="ghost" onClick={() => setStage("proof")}>
@@ -213,7 +302,17 @@ export function DojoView({ sessionId, onExit, notify }: {
               </Button>
             )}
           </div>
+          {report && !report.ok && /SyntaxError|IndentationError/.test(report.error || "") && (
+            <div className="notice">
+              <Icon name="alert" size={15} />
+              <div>
+                Python could not parse the file, so the tests did not run. Fix the syntax first;
+                this problem expects a function, not a print loop.
+              </div>
+            </div>
+          )}
           <TestResults report={report} />
+          <HintPanel hints={state.data.hints} onAsk={askHint} busy={busy} />
           <details className="dojo-full">
             <summary>Reveal the full problem text</summary>
             <p>{dojo.full_problem || state.data.problem?.statement}</p>
@@ -329,8 +428,8 @@ function Visual({ visual }: { visual: Dojo["visual"] }) {
             <div key={index} className={`strip-cell ${inWindow ? "in" : "out"} ${index === lo ? "lo" : ""} ${index === hi ? "hi" : ""}`}>
               <span className="strip-value">{value}</span>
               <span className="strip-index">{index}</span>
-              {index === lo && <span className="strip-marker">lo</span>}
-              {index === hi && index !== lo && <span className="strip-marker hi">hi</span>}
+              {index === lo && <span className="strip-marker">left</span>}
+              {index === hi && index !== lo && <span className="strip-marker hi">right</span>}
             </div>
           );
         })}
@@ -345,24 +444,52 @@ function PointerControls({ visual, busy, onAnswer }: {
   busy: boolean;
   onAnswer: (value: string) => void;
 }) {
-  void visual;
+  const values = visual.values || [];
+  const lo = visual.lo ?? 0;
+  const hi = visual.hi ?? values.length - 1;
   return (
     <div className="pointer-controls">
+      <p className="muted small">
+        Each move drops one end of the window. Drop the one that cannot be part of the answer.
+      </p>
       <div className="row-actions">
         <button className="pointer-btn" onClick={() => onAnswer("left")} disabled={busy}>
-          <Icon name="arrow" size={14} /> Move <b>lo</b>
+          Drop left ({values[lo]})
         </button>
         <button className="pointer-btn" onClick={() => onAnswer("right")} disabled={busy}>
-          Move <b>hi</b> <Icon name="arrow" size={14} />
+          Drop right ({values[hi]})
         </button>
-        <button className="pointer-btn quiet" onClick={() => onAnswer("both")} disabled={busy}>Both</button>
+        <button className="pointer-btn quiet" onClick={() => onAnswer("both")} disabled={busy}>Drop both</button>
       </div>
     </div>
   );
 }
 
-function Feedback({ feedback }: { feedback: { ok: boolean; text: string } | null }) {
-  if (!feedback) return null;
+function HintPanel({ hints, onAsk, busy }: {
+  hints: { id: string; level: number; text: string }[];
+  onAsk: () => void;
+  busy: boolean;
+}) {
+  return (
+    <div className="hint-panel">
+      <div className="row-actions">
+        <Button variant="quiet" onClick={onAsk} disabled={busy}>Need a hint?</Button>
+      </div>
+      {hints.length > 0 && (
+        <div className="hint-transcript">
+          {hints.map((hint) => (
+            <div key={hint.id} className="hint-item">
+              <Pill tone="warn">hint {hint.level}</Pill>
+              <p>{hint.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Feedback({ feedback }: { feedback: { ok: boolean; text: string } | null }) {  if (!feedback) return null;
   return (
     <div className={`dojo-feedback ${feedback.ok ? "ok" : "bad"}`} role="status">
       <Icon name={feedback.ok ? "check" : "alert"} size={15} />

@@ -29,38 +29,18 @@ def ensure_today(ctx: Context) -> dict[str, Any]:
     card = progress.pattern_mastery(ctx, pattern_id)
     steps: list[dict[str, Any]] = []
     if due:
-        steps.append({"title": f"Warm-up review: {len(due)} due pattern(s)", "owner": "agent"})
-    steps.append(
-        {
-            "title": f"Practice {card['pattern']['name']}: one problem, hints only when stuck",
-            "owner": "agent",
-        }
-    )
-    steps.append({"title": "Explain the approach in your own words", "owner": "human"})
+        steps.append({"title": f"Review {len(due)} pattern(s)", "owner": "agent"})
+    steps.append({"title": f"Solve one {card['pattern']['name']} problem", "owner": "agent"})
+    steps.append({"title": "Explain your approach in your own words", "owner": "human"})
     if card["level"] in {"practiced", "transferred"}:
-        steps.append({"title": "Transfer check: solve a variant with a different surface", "owner": "agent"})
-    steps.append({"title": "Update mastery and schedule the next review", "owner": "tool"})
-    gate_labels = {
-        "independent_solution": "an independent solve",
-        "variant_transfer": "a passed variant",
-        "verified_explanation": "a verified explanation",
-        "recent_recall": "a recent recall",
-    }
-    missing = [gate_labels.get(key, key) for key, passed in card["gates"].items() if not passed]
-    next_gate = ""
-    if card["level"] != "mastered" and missing:
-        tail = (
-            missing[0]
-            if len(missing) == 1
-            else ", ".join(missing[:-1]) + " and " + missing[-1]
-        )
-        next_gate = f" Next evidence to collect: {tail}."
+        steps.append({"title": "Solve a new problem with the same idea", "owner": "agent"})
+    steps.append({"title": "Save the result and schedule a review", "owner": "tool"})
     mission = ctx.missions.create(
         type="daily",
         title=f"Today: {card['pattern']['name']}",
         goal=(
-            f"Build evidence for {card['pattern']['name']}. Current level: {card['level']} "
-            f"(score {card['score']}).{next_gate}"
+            f"Solve one {card['pattern']['name']} problem, then explain your approach "
+            "in your own words."
         ),
         due_at=utc_now(),
         steps=steps,

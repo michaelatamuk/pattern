@@ -54,7 +54,7 @@ def draft(ctx: Context) -> dict[str, Any]:
         "patterns": cards,
         "weak_patterns": [card["name"] for card in cards[:5]],
         "heuristic": True,
-        "note": "Mastery is projected from local evidence. It is not an interview guarantee.",
+        "note": "Your level is projected from local evidence. It is not an interview guarantee.",
     }
     digest = evidence_hash(payload)
     report = ctx.reports.create(payload, digest)

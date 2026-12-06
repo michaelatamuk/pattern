@@ -55,7 +55,7 @@ def test_stale_recall_blocks_mastered():
     ]
     result = project(evidence, now=NOW)
     assert result["level"] == "transferred"
-    assert "recent_recall" in " ".join(result["reasons"])
+    assert "recent recall" in " ".join(result["reasons"]).lower()
 
 
 def test_more_than_two_hints_caps_at_practiced():

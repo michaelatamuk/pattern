@@ -146,7 +146,7 @@ export function PatternsView({ id }: { id?: string }) {
         <div>
           <div className="eyebrow">pattern graph</div>
           <h1>Learn the pattern, not the problem number</h1>
-          <p className="lede">Eighteen patterns with prerequisite edges. Mastery is projected from evidence, not from a streak.</p>
+          <p className="lede">Eighteen patterns with prerequisite edges. Your level is projected from evidence, not from a streak.</p>
         </div>
       </div>
       <div className="filter-row">

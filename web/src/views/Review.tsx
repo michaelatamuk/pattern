@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "../api";
 import { Button, Card, CodeEditor, Empty, ErrorBox, Icon, Pill, Spinner, TestResults } from "../components";
 import { useApi } from "../hooks";
+import { navigate } from "../router";
 import { DrillCard } from "./Drill";
 import type { TestReport } from "../types";
 
@@ -57,7 +58,12 @@ export function ReviewView({ notify }: { notify: (message: string) => void }) {
 
       {!selected ? (
         <Card>
-          <Empty title="The queue is empty">Finish a session and Pattern schedules the first review.</Empty>
+          <Empty
+            title="No reviews due"
+            action={<Button variant="ghost" onClick={() => navigate("/")}>Back to Today</Button>}
+          >
+            A review is scheduled after you finish a practice session.
+          </Empty>
         </Card>
       ) : null}
 

@@ -199,7 +199,7 @@ export function HintLadder({ state, hints, onRequest, onReveal, busy }: {
           Reveal solution
         </Button>
       </div>
-      <p className="muted small">Hints are counted across sessions; more than two hints caps mastery at practiced. Solution reveal removes independent credit.</p>
+      <p className="muted small">Hints are counted across sessions; more than two hints caps the level at practiced. Solution reveal removes independent credit.</p>
       <div className="hint-transcript">
         {hints.length === 0 && <p className="muted small">No hints yet. Try the problem first.</p>}
         {hints.map((hint) => (

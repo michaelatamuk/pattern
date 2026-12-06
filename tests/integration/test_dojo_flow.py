@@ -39,7 +39,7 @@ def test_dojo_flow_over_http(tmp_path):
     goal = client.post(
         f"/api/dojo/{sid}/answer",
         headers=headers,
-        json={"step": "goal", "answer": "Find the two prices whose sum is the budget."},
+        json={"step": "goal", "answer": 1},
     ).json()
     assert goal["result"]["passed"]
     assert goal["state"]["dojo"]["next"] == "invariant"
@@ -111,8 +111,8 @@ def test_dojo_answer_is_idempotent_per_step(tmp_path):
     sid = client.post(
         "/api/sessions", headers=headers, json={"problem_id": "prob_pair_sum_sorted"}
     ).json()["session"]["id"]
-    client.post(f"/api/dojo/{sid}/answer", headers=headers, json={"step": "goal", "answer": "Find a pair of prices that sums to the budget."})
-    client.post(f"/api/dojo/{sid}/answer", headers=headers, json={"step": "goal", "answer": "Find a pair of prices that sums to the budget."})
+    client.post(f"/api/dojo/{sid}/answer", headers=headers, json={"step": "goal", "answer": 1})
+    client.post(f"/api/dojo/{sid}/answer", headers=headers, json={"step": "goal", "answer": 1})
     state = client.get(f"/api/dojo/{sid}", headers=headers).json()
     assert state["dojo"]["passed"] == 1
 

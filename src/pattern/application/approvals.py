@@ -130,7 +130,7 @@ def _execute_report_export(
 def _report_markdown(report: dict[str, Any]) -> str:
     payload = report.get("payload") or {}
     lines = [
-        "# Pattern mastery report",
+        "# Pattern progress report",
         "",
         f"Generated: {payload.get('generated_at', report.get('generated_at', ''))}",
         f"Target role: {(payload.get('profile') or {}).get('target_role', 'not set')}",

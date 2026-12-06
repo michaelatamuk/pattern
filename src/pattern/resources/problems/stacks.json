@@ -6,23 +6,75 @@
       "title": "Balanced brackets in a template",
       "statement": "A template string contains only the characters `()[]{}`. Return True if every opening bracket is closed by the matching type in the correct order, otherwise False.",
       "difficulty": "easy",
-      "patterns": ["stacks", "arrays"],
-      "examples": [
-        {"input": "text = \"([]{})\"", "output": "true"},
-        {"input": "text = \"([)]\"", "output": "false", "why": "the types cross"}
+      "patterns": [
+        "stacks",
+        "arrays"
       ],
-      "constraints": ["0 <= len(text) <= 100000", "text contains only bracket characters"],
-      "starter_code": {"python": "def balanced_brackets(text):\n    pass\n"},
+      "examples": [
+        {
+          "input": "text = \"([]{})\"",
+          "output": "true"
+        },
+        {
+          "input": "text = \"([)]\"",
+          "output": "false",
+          "why": "the types cross"
+        }
+      ],
+      "constraints": [
+        "0 <= len(text) <= 100000",
+        "text contains only bracket characters"
+      ],
+      "starter_code": {
+        "python": "def balanced_brackets(text):\n    pass\n",
+        "scaffold_python": "def balanced_brackets(text):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for char in text:\n        if char in '([{':\n            stack.append(char)\n        else:\n            if not stack or stack[-1] != pairs[char]:\n                # TODO: this template is broken\n                return ...\n            stack.pop()\n    return not stack\n"
+      },
       "tests": {
         "kind": "function",
         "entry": "balanced_brackets",
         "cases": [
-          {"name": "nested", "args": ["([]{})"], "expected": true},
-          {"name": "crossed", "args": ["([)]"], "expected": false},
-          {"name": "empty", "args": [""], "expected": true},
-          {"name": "unclosed", "args": ["("], "expected": false},
-          {"name": "extra close", "args": ["())"], "expected": false},
-          {"name": "sequence", "args": ["()[]{}"], "expected": true}
+          {
+            "name": "nested",
+            "args": [
+              "([]{})"
+            ],
+            "expected": true
+          },
+          {
+            "name": "crossed",
+            "args": [
+              "([)]"
+            ],
+            "expected": false
+          },
+          {
+            "name": "empty",
+            "args": [
+              ""
+            ],
+            "expected": true
+          },
+          {
+            "name": "unclosed",
+            "args": [
+              "("
+            ],
+            "expected": false
+          },
+          {
+            "name": "extra close",
+            "args": [
+              "())"
+            ],
+            "expected": false
+          },
+          {
+            "name": "sequence",
+            "args": [
+              "()[]{}"
+            ],
+            "expected": true
+          }
         ]
       },
       "hints": [
@@ -37,21 +89,98 @@
       "title": "Days until a warmer day",
       "statement": "Given daily temperatures in order, return a list where each position holds how many days you must wait for a strictly warmer day, or 0 if none comes.",
       "difficulty": "medium",
-      "patterns": ["stacks", "arrays"],
-      "examples": [
-        {"input": "temps = [73, 74, 75, 71, 69, 72, 76, 73]", "output": "[1, 1, 4, 2, 1, 1, 0, 0]"}
+      "patterns": [
+        "stacks",
+        "arrays"
       ],
-      "constraints": ["0 <= len(temps) <= 100000"],
-      "starter_code": {"python": "def days_until_warmer(temps):\n    pass\n"},
+      "examples": [
+        {
+          "input": "temps = [73, 74, 75, 71, 69, 72, 76, 73]",
+          "output": "[1, 1, 4, 2, 1, 1, 0, 0]"
+        }
+      ],
+      "constraints": [
+        "0 <= len(temps) <= 100000"
+      ],
+      "starter_code": {
+        "python": "def days_until_warmer(temps):\n    pass\n",
+        "scaffold_python": "def days_until_warmer(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for index, temp in enumerate(temps):\n        while stack and temps[stack[-1]] < temp:\n            previous = stack.pop()\n            # TODO: record how long that day waited\n            raise NotImplementedError(\"TODO: fill this line\")\n        stack.append(index)\n    return answer\n"
+      },
       "tests": {
         "kind": "function",
         "entry": "days_until_warmer",
         "cases": [
-          {"name": "example", "args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expected": [1, 1, 4, 2, 1, 1, 0, 0]},
-          {"name": "empty", "args": [[]], "expected": []},
-          {"name": "single", "args": [[5]], "expected": [0]},
-          {"name": "flat", "args": [[5, 5]], "expected": [0, 0]},
-          {"name": "warming", "args": [[1, 2, 3]], "expected": [1, 1, 0]}
+          {
+            "name": "example",
+            "args": [
+              [
+                73,
+                74,
+                75,
+                71,
+                69,
+                72,
+                76,
+                73
+              ]
+            ],
+            "expected": [
+              1,
+              1,
+              4,
+              2,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "empty",
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "name": "single",
+            "args": [
+              [
+                5
+              ]
+            ],
+            "expected": [
+              0
+            ]
+          },
+          {
+            "name": "flat",
+            "args": [
+              [
+                5,
+                5
+              ]
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "name": "warming",
+            "args": [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            "expected": [
+              1,
+              1,
+              0
+            ]
+          }
         ]
       },
       "hints": [

@@ -128,7 +128,17 @@ def project(evidence: list[dict[str, Any]], now: datetime | None = None) -> dict
     }
     missing = [name for name, passed in gates.items() if not passed]
     if level != "mastered" and missing:
-        reasons.append("Mastered requires: " + ", ".join(missing) + ".")
+        labels = {
+            "independent_solution": "an independent solve",
+            "variant_transfer": "a passed variant",
+            "verified_explanation": "a verified explanation",
+            "recent_recall": "a recent recall",
+        }
+        reasons.append(
+            "To reach the highest level, still missing: "
+            + ", ".join(labels.get(name, name) for name in missing)
+            + "."
+        )
 
     return {
         "score": score,

@@ -76,7 +76,7 @@ export function ReportView({ notify }: { notify: (message: string) => void }) {
     <div className="stack">
       <div className="hero">
         <div>
-          <div className="eyebrow">mastery report</div>
+          <div className="eyebrow">evidence report</div>
           <h1>Evidence first, narrative second</h1>
           <p className="lede">Every claim links to evidence. Numbers must appear in the evidence or the claim is rejected. Export is a hash-bound human approval.</p>
         </div>
@@ -97,7 +97,7 @@ export function ReportView({ notify }: { notify: (message: string) => void }) {
             <Metric label="evidence items" value={metrics.evidence_count ?? 0} />
           </div>
           <Card>
-            <SectionHead eyebrow="patterns" title="Mastery and claims" aside={<Pill tone="info">{current.status}</Pill>} />
+            <SectionHead eyebrow="patterns" title="Levels and claims" aside={<Pill tone="info">{current.status}</Pill>} />
             <div className="claim-list">
               {(payload.patterns || []).map((card: any) => (
                 <div key={card.pattern_id} className="claim-card">

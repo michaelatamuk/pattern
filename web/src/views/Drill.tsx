@@ -84,11 +84,12 @@ export function DrillCard({ notify }: { notify: (message: string) => void }) {
             {current.options.map((option, index) => (
               <button
                 key={option}
+                aria-label={option.replace(/-/g, " ")}
                 className={`dojo-option ${feedback ? (feedback.pattern_id === option ? "is-right" : "is-dim") : ""}`}
                 onClick={() => choose(option)}
                 disabled={busy || Boolean(feedback)}
               >
-                <span className="dojo-option-key">{String.fromCharCode(65 + index)}</span>
+                <span className="dojo-option-key" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
                 {option.replace(/-/g, " ")}
               </button>
             ))}

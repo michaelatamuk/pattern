@@ -2,31 +2,52 @@
   "prob_longest_under_budget": {
     "hook": "One window, one budget. Expand, then drop until it fits.",
     "full_problem": "A conveyor carries items with non-negative weights in a fixed order. Choose one contiguous stretch whose total weight is at most budget. Return the length of the longest such stretch.",
-    "visual": {"kind": "array", "values": [1, 2, 1, 0, 1, 1, 0], "lo": 0, "hi": 2, "target": 4, "label": "1 + 2 + 1 = 4, budget 4"},
+    "visual": {
+      "kind": "array",
+      "values": [
+        1,
+        2,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "lo": 0,
+      "hi": 2,
+      "target": 4,
+      "label": "1 + 2 + 1 = 4, budget 4"
+    },
     "steps": {
       "goal": {
-        "type": "text",
-        "prompt": "What should the function return or decide? Say it in one sentence.",
-        "groups": [["longest", "stretch", "contiguous", "window", "length"], ["budget", "sum", "weight", "total"]],
-        "min_words": 4,
-        "why": "Naming the output decides what the window is allowed to do.",
-        "example": "The length of the longest contiguous stretch whose total weight is at most the budget.",
-        "ok": "Exactly: a length, over a contiguous window that fits the budget."
+        "type": "choice",
+        "prompt": "What should the function give back?",
+        "options": [
+          "The items inside the window",
+          "The length of the longest stretch within budget",
+          "The total weight of the window"
+        ],
+        "correct": 1,
+        "feedback": {
+          "0": "The items are not returned.",
+          "2": "The sum is the constraint, not the result."
+        },
+        "ok": "Correct: a length."
       },
       "invariant": {
         "type": "choice",
-        "prompt": "What stays true on every step?",
+        "prompt": "The window sums to 4 and the budget is 4. The next item weighs 0. What happens?",
         "options": [
-          "The window total is within budget; after expanding right, shrink left until it fits again.",
-          "The window always has the same size.",
-          "Sorting the weights first makes the window trivial."
+          "It still fits, so the window grows",
+          "It goes over budget",
+          "The window becomes invalid"
         ],
         "correct": 0,
         "feedback": {
-          "1": "There is no fixed size; the budget decides how far the window can grow.",
-          "2": "Sorting destroys contiguity, which is the whole problem."
+          "1": "Adding 0 keeps the sum at 4.",
+          "2": "The sum stays within the budget."
         },
-        "ok": "Right. Each element enters and leaves the window at most once."
+        "ok": "It fits; expand the window."
       },
       "move": {
         "type": "pointer",
@@ -42,9 +63,40 @@
         "type": "texts",
         "prompt": "Three short answers.",
         "prompts": [
-          {"q": "Why shrink only while the total is over budget?", "keywords": ["over", "exceed", "budget", "while", "too heavy"], "hint": "Shrinking earlier would lose length for no reason."},
-          {"q": "Time and space?", "keywords": ["o(n)", "linear", "twice", "once", "o(1)", "constant"], "hint": "Each item enters and leaves once."},
-          {"q": "One edge case.", "keywords": ["zero", "empty", "single", "all", "one"], "hint": "Zero weights, or a single item heavier than the budget."}
+          {
+            "q": "Why shrink only while the total is over budget?",
+            "keywords": [
+              "over",
+              "exceed",
+              "budget",
+              "while",
+              "too heavy"
+            ],
+            "hint": "Shrinking earlier would lose length for no reason."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "twice",
+              "once",
+              "o(1)",
+              "constant"
+            ],
+            "hint": "Each item enters and leaves once."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "zero",
+              "empty",
+              "single",
+              "all",
+              "one"
+            ],
+            "hint": "Zero weights, or a single item heavier than the budget."
+          }
         ],
         "required": 2,
         "ok": "That is the invariant, in your words."
@@ -54,31 +106,47 @@
   "prob_longest_unique_run": {
     "hook": "A window with no repeated tag. On a repeat, jump the left edge.",
     "full_problem": "A log stream is a list of tags in arrival order. Return the length of the longest contiguous run in which no tag repeats.",
-    "visual": {"kind": "chars", "values": ["a", "b", "a", "c", "b"], "lo": 0, "hi": 1, "label": "window a b · unique"},
+    "visual": {
+      "kind": "chars",
+      "values": [
+        "a",
+        "b",
+        "a",
+        "c",
+        "b"
+      ],
+      "lo": 0,
+      "hi": 1,
+      "label": "window a b · unique"
+    },
     "steps": {
       "goal": {
-        "type": "text",
-        "prompt": "What should the function return or decide? Say it in one sentence.",
-        "groups": [["longest", "contiguous", "run", "window", "length"], ["unique", "repeat", "repeats", "no tag", "distinct"]],
-        "min_words": 4,
-        "why": "Naming the promise tells you what makes the window invalid.",
-        "example": "The length of the longest contiguous run with no repeated tag.",
-        "ok": "Yes: a length, and the window must stay unique."
+        "type": "choice",
+        "prompt": "What should the function give back?",
+        "options": [
+          "The run itself",
+          "The most frequent tag",
+          "The length of the longest run without repeats"
+        ],
+        "correct": 2,
+        "feedback": {
+          "0": "The run is not returned; its length is.",
+          "1": "Frequency is not the question."
+        },
+        "ok": "Correct: a length."
       },
       "invariant": {
         "type": "choice",
-        "prompt": "What stays true on every step?",
+        "prompt": "The window holds a and b. The next tag is a. Is the window still valid?",
         "options": [
-          "Every tag in the window is unique; on a repeat, left jumps past the previous occurrence.",
-          "The window is the whole list until the end.",
-          "The window contains only the most frequent tag."
+          "No, a would repeat",
+          "Yes, it stays unique"
         ],
         "correct": 0,
         "feedback": {
-          "1": "The window is bounded by the most recent repeat, not by the list.",
-          "2": "Frequency is not the constraint; repetition inside the window is."
+          "1": "The window would contain two a tags."
         },
-        "ok": "Right: uniqueness inside the window is the invariant."
+        "ok": "No: the repeat breaks the rule."
       },
       "move": {
         "type": "pointer",
@@ -94,9 +162,40 @@
         "type": "texts",
         "prompt": "Three short answers.",
         "prompts": [
-          {"q": "Why jump left to last index + 1?", "keywords": ["last", "previous", "index", "repeat", "past"], "hint": "Everything before the old occurrence is still valid."},
-          {"q": "Time and space?", "keywords": ["o(n)", "linear", "hash", "map", "dict", "o(k)"], "hint": "One pass and a map of last positions."},
-          {"q": "One edge case.", "keywords": ["all", "same", "empty", "single", "repeat"], "hint": "A run where every tag is identical."}
+          {
+            "q": "Why jump left to last index + 1?",
+            "keywords": [
+              "last",
+              "previous",
+              "index",
+              "repeat",
+              "past"
+            ],
+            "hint": "Everything before the old occurrence is still valid."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "hash",
+              "map",
+              "dict",
+              "o(k)"
+            ],
+            "hint": "One pass and a map of last positions."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "all",
+              "same",
+              "empty",
+              "single",
+              "repeat"
+            ],
+            "hint": "A run where every tag is identical."
+          }
         ],
         "required": 2,
         "ok": "Solid."

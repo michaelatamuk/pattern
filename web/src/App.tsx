@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "./api";
 import { Icon, Toast } from "./components";
-import { href, navigate, parseRoute } from "./router";
+import { href, parseRoute } from "./router";
 import type { Route } from "./router";
 import { TodayView } from "./views/Today";
 import { PlanView } from "./views/Plan";
@@ -32,7 +31,6 @@ export default function App() {
   const [route, setRoute] = useState<Route>(parseRoute(window.location.hash));
   const [theme, setTheme] = useState(localStorage.getItem("pattern-theme") || "light");
   const [toast, setToast] = useState("");
-  const [health, setHealth] = useState<any>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -44,14 +42,6 @@ export default function App() {
     window.addEventListener("hashchange", onChange);
     if (!window.location.hash) window.location.hash = "#/";
     return () => window.removeEventListener("hashchange", onChange);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = () => api.get<any>("/api/health").then((data) => { if (!cancelled) setHealth(data); }).catch(() => undefined);
-    load();
-    const timer = window.setInterval(load, 30000);
-    return () => { cancelled = true; window.clearInterval(timer); };
   }, []);
 
   const notify = (message: string) => setToast(message);
@@ -70,9 +60,6 @@ export default function App() {
       default: return <TodayView notify={notify} />;
     }
   })();
-
-  const model = health?.ai;
-  const worker = health?.worker?.lease;
 
   return (
     <div className="app">
@@ -93,14 +80,6 @@ export default function App() {
           ))}
         </nav>
         <div className="topnav-actions">
-          <span className="top-status" title={model?.configured ? `Model ${model.model}` : "No model key: deterministic coaching"}>
-            <i className={`dot ${model?.configured ? "on" : ""}`} />
-            <span className="label">{model?.configured ? "model on" : "offline"}</span>
-          </span>
-          <span className="top-status" title={worker?.held ? "Worker running" : "Worker idle"}>
-            <i className={`dot ${worker?.held ? "on" : ""}`} />
-            <span className="label">{worker?.held ? "worker" : "worker idle"}</span>
-          </span>
           <button className="icon-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark" : "Switch to light"}>
             <Icon name={theme === "light" ? "moon" : "sun"} size={15} />
           </button>
@@ -111,14 +90,6 @@ export default function App() {
       </header>
 
       <main className="main">
-        <div className="topbar">
-          <div className="topbar-date">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
-          <div className="topbar-actions">
-            <button className="ask-chip" onClick={() => navigate("/practice")}>
-              <Icon name="spark" size={14} /> What should I do today?
-            </button>
-          </div>
-        </div>
         <div className="content">{view}</div>
       </main>
       <Toast message={toast} onDone={() => setToast("")} />

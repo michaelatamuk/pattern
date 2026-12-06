@@ -14,9 +14,9 @@ from typing import Any
 STEP_ORDER = ("goal", "invariant", "move", "explain")
 STEP_LABELS = {
     "goal": "What are we looking for?",
-    "invariant": "What stays true?",
-    "move": "Which way?",
-    "explain": "Prove it",
+    "invariant": "Check the example",
+    "move": "Make a move",
+    "explain": "Explain it",
 }
 
 _WORD = re.compile(r"[a-zа-я0-9]+", re.IGNORECASE)
