@@ -56,7 +56,6 @@ export function DojoView({ sessionId, onExit, notify }: {
   const [stage, setStage] = useState<"dojo" | "code" | "proof">("dojo");
   const [code, setCode] = useState("");
   const [report, setReport] = useState<TestReport | null>(null);
-  const [explanationDone, setExplanationDone] = useState(false);
 
   const dojo = state.data?.dojo;
   const session = state.data?.session;
@@ -66,6 +65,10 @@ export function DojoView({ sessionId, onExit, notify }: {
     const starter = state.data.problem?.starter_code?.[session?.language] || "";
     if (!code) setCode(session?.code || starter);
   }, [state.data]);
+
+  useEffect(() => {
+    if (dojo?.next === "explain" && stage === "dojo") setStage("code");
+  }, [dojo?.next, stage]);
 
   useEffect(() => {
     if (dojo?.done && stage === "dojo") setStage("code");
@@ -105,16 +108,6 @@ export function DojoView({ sessionId, onExit, notify }: {
     try {
       const result = await api.post<TestReport>(`/api/sessions/${sessionId}/tests`, { code });
       setReport(result);
-      if (result.ok) {
-        const rubric = await api.post<any>(`/api/sessions/${sessionId}/explanation`, {
-          explanation: buildExplanation(dojo ?? null),
-          counterfactual: "",
-        });
-        setExplanationDone(rubric.score >= 3);
-        if (rubric.score < 3) {
-          notify("Tests pass. The proof step needs a little more detail — open Proof.");
-        }
-      }
     } catch (reason) {
       notify(errorMessage(reason));
     } finally {
@@ -216,7 +209,7 @@ export function DojoView({ sessionId, onExit, notify }: {
             <Button variant="quiet" onClick={() => setStage("dojo")}>Back to the questions</Button>
             {report?.ok && (
               <Button variant="ghost" onClick={() => setStage("proof")}>
-                {explanationDone ? "Open proof" : "Finish the proof step"}
+                Finish the proof step
               </Button>
             )}
           </div>
@@ -376,15 +369,6 @@ function Feedback({ feedback }: { feedback: { ok: boolean; text: string } | null
       <span>{feedback.text}</span>
     </div>
   );
-}
-
-function buildExplanation(dojo: Dojo | null): string {
-  const explain = dojo?.steps.find((step) => step.id === "explain");
-  const answers = (explain?.answer as string[]) || [];
-  const joined = answers.filter(Boolean).join(" ");
-  return joined.length >= 20
-    ? `${joined} Implementation: see the submitted code.`
-    : "The invariant is that the window always contains the answer; each move discards a side that cannot hold it. Linear time and constant space. Edge cases include an empty input and duplicates. An alternative was a hash map with linear space.";
 }
 
 function format(seconds: number): string {

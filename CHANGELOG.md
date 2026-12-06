@@ -24,7 +24,10 @@
   kept apart from evidence.
 - Practice picker follows the plan topic; the planner prefers a direct continuation.
 - Playwright smoke over Today, Dojo, Review, Report and Patterns, with a throwaway
-  data home.
+  data home. It walks a full dojo session to recorded evidence and gates report
+  export behind an approval.
+- The dojo no longer writes an explanation automatically after tests; the proof
+  step is always written by the learner.
 - The OpenAI-compatible path is tested over real HTTP against a local fake server,
   including a tool call and the trace.
 - Judge results are written to a file, removing an output-capture race; a 60-run
