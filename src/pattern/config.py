@@ -61,7 +61,7 @@ class Settings:
     agent_max_tool_calls: int = 16
     agent_timeout_seconds: int = 180
     prompt_version: str = "1"
-    judge_timeout_seconds: int = 5
+    judge_timeout_seconds: int = 10
     judge_memory_mb: int = 512
     judge_output_kb: int = 64
     review_interval_hours: int = 1
@@ -169,7 +169,7 @@ def load_settings(home: Path | None = None, **overrides: Any) -> Settings:
         agent_max_tool_calls=_int(ai.get("max_tool_calls", 16), 16),
         agent_timeout_seconds=_int(ai.get("timeout_seconds", 180), 180),
         prompt_version=str(ai.get("prompt_version", "1")),
-        judge_timeout_seconds=_int(judge.get("timeout_seconds", 5), 5),
+        judge_timeout_seconds=_int(judge.get("timeout_seconds", 10), 10),
         judge_memory_mb=_int(judge.get("memory_mb", 512), 512),
         judge_output_kb=_int(judge.get("output_kb", 64), 64),
         review_interval_hours=_int(worker.get("review_interval_hours", 1), 1),

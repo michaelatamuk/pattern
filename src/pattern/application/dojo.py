@@ -13,10 +13,13 @@ from .context import Context
 
 
 def _catalogue(ctx: Context) -> dict[str, Any]:
-    path = ctx.settings.resources_dir / "dojo" / "two-pointers.json"
-    if not path.is_file():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    folder = ctx.settings.resources_dir / "dojo"
+    merged: dict[str, Any] = {}
+    if not folder.is_dir():
+        return merged
+    for path in sorted(folder.glob("*.json")):
+        merged.update(json.loads(path.read_text(encoding="utf-8")))
+    return merged
 
 
 def spec_for(ctx: Context, problem_id: str) -> dict[str, Any] | None:

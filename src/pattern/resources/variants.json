@@ -10,10 +10,59 @@
         "kind": "function",
         "entry": "pair_sum_values",
         "cases": [
-          {"name": "example", "args": [[2, 7, 11, 15], 9], "expected": [2, 7]},
-          {"name": "middle pair", "args": [[1, 2, 3, 4, 6], 6], "expected": [2, 4]},
-          {"name": "empty", "args": [[], 5], "expected": []},
-          {"name": "no pair", "args": [[1, 5, 9], 7], "expected": []}
+          {
+            "name": "example",
+            "args": [
+              [
+                2,
+                7,
+                11,
+                15
+              ],
+              9
+            ],
+            "expected": [
+              2,
+              7
+            ]
+          },
+          {
+            "name": "middle pair",
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                6
+              ],
+              6
+            ],
+            "expected": [
+              2,
+              4
+            ]
+          },
+          {
+            "name": "empty",
+            "args": [
+              [],
+              5
+            ],
+            "expected": []
+          },
+          {
+            "name": "no pair",
+            "args": [
+              [
+                1,
+                5,
+                9
+              ],
+              7
+            ],
+            "expected": []
+          }
         ]
       },
       "reference_solution": "def pair_sum_values(prices, target):\n    lo, hi = 0, len(prices) - 1\n    while lo < hi:\n        total = prices[lo] + prices[hi]\n        if total == target:\n            return [prices[lo], prices[hi]]\n        if total < target:\n            lo += 1\n        else:\n            hi -= 1\n    return []\n"
@@ -28,12 +77,54 @@
         "kind": "function",
         "entry": "is_palindrome_k",
         "cases": [
-          {"name": "one deletion", "args": ["abca", 1], "expected": true},
-          {"name": "no deletion allowed", "args": ["abca", 0], "expected": false},
-          {"name": "impossible with one", "args": ["abc", 1], "expected": false},
-          {"name": "empty", "args": ["", 0], "expected": true},
-          {"name": "already palindrome", "args": ["racecar", 0], "expected": true},
-          {"name": "two deletions", "args": ["abcda", 2], "expected": true}
+          {
+            "name": "one deletion",
+            "args": [
+              "abca",
+              1
+            ],
+            "expected": true
+          },
+          {
+            "name": "no deletion allowed",
+            "args": [
+              "abca",
+              0
+            ],
+            "expected": false
+          },
+          {
+            "name": "impossible with one",
+            "args": [
+              "abc",
+              1
+            ],
+            "expected": false
+          },
+          {
+            "name": "empty",
+            "args": [
+              "",
+              0
+            ],
+            "expected": true
+          },
+          {
+            "name": "already palindrome",
+            "args": [
+              "racecar",
+              0
+            ],
+            "expected": true
+          },
+          {
+            "name": "two deletions",
+            "args": [
+              "abcda",
+              2
+            ],
+            "expected": true
+          }
         ]
       },
       "reference_solution": "def is_palindrome_k(text, k):\n    left, right = 0, len(text) - 1\n    while left < right:\n        if text[left] == text[right]:\n            left += 1\n            right -= 1\n        elif k > 0:\n            k -= 1\n            if text[left + 1] == text[right]:\n                left += 1\n            elif text[left] == text[right - 1]:\n                right -= 1\n            else:\n                left += 1\n        else:\n            return False\n    return True\n"
@@ -48,11 +139,78 @@
         "kind": "function",
         "entry": "move_target",
         "cases": [
-          {"name": "zeros", "args": [[0, 1, 0, 3], 0], "expected": [1, 3, 0, 0]},
-          {"name": "ones", "args": [[1, 2, 1], 1], "expected": [2, 1, 1]},
-          {"name": "empty", "args": [[], 5], "expected": []},
-          {"name": "all target", "args": [[5, 5], 5], "expected": [5, 5]},
-          {"name": "missing target", "args": [[3, 1, 2], 9], "expected": [3, 1, 2]}
+          {
+            "name": "zeros",
+            "args": [
+              [
+                0,
+                1,
+                0,
+                3
+              ],
+              0
+            ],
+            "expected": [
+              1,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "ones",
+            "args": [
+              [
+                1,
+                2,
+                1
+              ],
+              1
+            ],
+            "expected": [
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "empty",
+            "args": [
+              [],
+              5
+            ],
+            "expected": []
+          },
+          {
+            "name": "all target",
+            "args": [
+              [
+                5,
+                5
+              ],
+              5
+            ],
+            "expected": [
+              5,
+              5
+            ]
+          },
+          {
+            "name": "missing target",
+            "args": [
+              [
+                3,
+                1,
+                2
+              ],
+              9
+            ],
+            "expected": [
+              3,
+              1,
+              2
+            ]
+          }
         ]
       },
       "reference_solution": "def move_target(values, target):\n    kept = [value for value in values if value != target]\n    moved = [value for value in values if value == target]\n    return kept + moved\n"
@@ -67,10 +225,69 @@
         "kind": "function",
         "entry": "max_area_indices",
         "cases": [
-          {"name": "example", "args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": [1, 8]},
-          {"name": "two walls", "args": [[1, 1]], "expected": [0, 1]},
-          {"name": "tall edges", "args": [[4, 3, 2, 1, 4]], "expected": [0, 4]},
-          {"name": "short middle", "args": [[1, 2, 1]], "expected": [0, 2]}
+          {
+            "name": "example",
+            "args": [
+              [
+                1,
+                8,
+                6,
+                2,
+                5,
+                4,
+                8,
+                3,
+                7
+              ]
+            ],
+            "expected": [
+              1,
+              8
+            ]
+          },
+          {
+            "name": "two walls",
+            "args": [
+              [
+                1,
+                1
+              ]
+            ],
+            "expected": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "tall edges",
+            "args": [
+              [
+                4,
+                3,
+                2,
+                1,
+                4
+              ]
+            ],
+            "expected": [
+              0,
+              4
+            ]
+          },
+          {
+            "name": "short middle",
+            "args": [
+              [
+                1,
+                2,
+                1
+              ]
+            ],
+            "expected": [
+              0,
+              2
+            ]
+          }
         ]
       },
       "reference_solution": "def max_area_indices(height):\n    lo, hi = 0, len(height) - 1\n    best, pair = 0, [0, 0]\n    while lo < hi:\n        area = min(height[lo], height[hi]) * (hi - lo)\n        if area > best:\n            best, pair = area, [lo, hi]\n        if height[lo] < height[hi]:\n            lo += 1\n        else:\n            hi -= 1\n    return pair\n"
@@ -85,14 +302,192 @@
         "kind": "function",
         "entry": "trapped_water_range",
         "cases": [
-          {"name": "basin window", "args": [[4, 2, 0, 3, 2, 5], 1, 4], "expected": 2},
-          {"name": "small valley", "args": [[0, 1, 0, 2], 0, 3], "expected": 1},
-          {"name": "three walls", "args": [[2, 0, 2], 0, 2], "expected": 2},
-          {"name": "single", "args": [[1], 0, 0], "expected": 0},
-          {"name": "reversed range", "args": [[1, 2], 1, 0], "expected": 0}
+          {
+            "name": "basin window",
+            "args": [
+              [
+                4,
+                2,
+                0,
+                3,
+                2,
+                5
+              ],
+              1,
+              4
+            ],
+            "expected": 2
+          },
+          {
+            "name": "small valley",
+            "args": [
+              [
+                0,
+                1,
+                0,
+                2
+              ],
+              0,
+              3
+            ],
+            "expected": 1
+          },
+          {
+            "name": "three walls",
+            "args": [
+              [
+                2,
+                0,
+                2
+              ],
+              0,
+              2
+            ],
+            "expected": 2
+          },
+          {
+            "name": "single",
+            "args": [
+              [
+                1
+              ],
+              0,
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "name": "reversed range",
+            "args": [
+              [
+                1,
+                2
+              ],
+              1,
+              0
+            ],
+            "expected": 0
+          }
         ]
       },
       "reference_solution": "def trapped_water_range(height, start, end):\n    if start >= end or start < 0 or end >= len(height):\n        return 0\n    slice_ = height[start:end + 1]\n    total = 0\n    for index in range(1, len(slice_) - 1):\n        left = max(slice_[:index])\n        right = max(slice_[index + 1:])\n        total += max(0, min(left, right) - slice_[index])\n    return total\n"
+    },
+    {
+      "parent_problem_id": "prob_longest_under_budget",
+      "pattern_id": "sliding-window",
+      "surface": "Binary slots with at most k gaps instead of a weight budget.",
+      "difficulty": "medium",
+      "statement": "A row of slots is 1 (filled) or 0 (empty). You may treat at most `k` empty slots as filled. Return the length of the longest contiguous run you can make all filled.",
+      "tests": {
+        "kind": "function",
+        "entry": "longest_with_k_gaps",
+        "cases": [
+          {
+            "name": "one gap",
+            "args": [
+              [
+                1,
+                0,
+                1,
+                1,
+                0
+              ],
+              1
+            ],
+            "expected": 4
+          },
+          {
+            "name": "two gaps",
+            "args": [
+              [
+                0,
+                0,
+                0
+              ],
+              2
+            ],
+            "expected": 2
+          },
+          {
+            "name": "no gaps allowed",
+            "args": [
+              [
+                1,
+                1,
+                1
+              ],
+              0
+            ],
+            "expected": 3
+          },
+          {
+            "name": "empty",
+            "args": [
+              [],
+              1
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "reference_solution": "def longest_with_k_gaps(slots, k):\n    left = 0\n    zeros = 0\n    best = 0\n    for right, slot in enumerate(slots):\n        if slot == 0:\n            zeros += 1\n        while zeros > k:\n            if slots[left] == 0:\n                zeros -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n"
+    },
+    {
+      "parent_problem_id": "prob_longest_unique_run",
+      "pattern_id": "sliding-window",
+      "surface": "Allow each tag twice instead of once.",
+      "difficulty": "medium",
+      "statement": "Given a stream of tags, return the length of the longest contiguous run in which no tag appears more than twice.",
+      "tests": {
+        "kind": "function",
+        "entry": "longest_run_at_most_two",
+        "cases": [
+          {
+            "name": "mixed",
+            "args": [
+              [
+                "a",
+                "a",
+                "b",
+                "b",
+                "b"
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "name": "all same",
+            "args": [
+              [
+                "a",
+                "a",
+                "a"
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "name": "empty",
+            "args": [
+              []
+            ],
+            "expected": 0
+          },
+          {
+            "name": "alternating",
+            "args": [
+              [
+                "a",
+                "b",
+                "a",
+                "b"
+              ]
+            ],
+            "expected": 4
+          }
+        ]
+      },
+      "reference_solution": "def longest_run_at_most_two(tags):\n    counts = {}\n    left = 0\n    best = 0\n    for right, tag in enumerate(tags):\n        counts[tag] = counts.get(tag, 0) + 1\n        while counts[tag] > 2:\n            counts[tags[left]] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n"
     }
   ]
 }

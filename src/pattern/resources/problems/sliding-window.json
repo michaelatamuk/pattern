@@ -1,0 +1,64 @@
+{
+  "pattern": "sliding-window",
+  "problems": [
+    {
+      "id": "prob_longest_under_budget",
+      "title": "Longest stretch under budget",
+      "statement": "A conveyor carries items with non-negative weights in a fixed order. Choose one contiguous stretch whose total weight is at most `budget`. Return the length of the longest such stretch.",
+      "difficulty": "medium",
+      "patterns": ["sliding-window", "two-pointers", "arrays"],
+      "examples": [
+        {"input": "weights = [1, 2, 1, 0, 1, 1, 0], budget = 4", "output": "5", "why": "1 + 0 + 1 + 1 + 0 = 3, length 5"}
+      ],
+      "constraints": ["0 <= len(weights) <= 100000", "weights[i] >= 0", "0 <= budget"],
+      "starter_code": {"python": "def longest_under_budget(weights, budget):\n    # Return the length of the longest contiguous stretch\n    pass\n"},
+      "tests": {
+        "kind": "function",
+        "entry": "longest_under_budget",
+        "cases": [
+          {"name": "example", "args": [[1, 2, 1, 0, 1, 1, 0], 4], "expected": 5},
+          {"name": "empty", "args": [[], 5], "expected": 0},
+          {"name": "single fits", "args": [[5], 5], "expected": 1},
+          {"name": "single does not fit", "args": [[5, 6], 5], "expected": 1},
+          {"name": "zero budget", "args": [[0, 0, 0], 0], "expected": 3},
+          {"name": "shrink once", "args": [[3, 1, 2], 3], "expected": 2}
+        ]
+      },
+      "hints": [
+        "If the stretch from `left` to `right` is too heavy, which end can you drop without losing a longer answer?",
+        "Keep a running total and two indices. Expand `right` every step; while the total is over budget, subtract `weights[left]` and advance `left`.",
+        "`total += weights[right]`; while `total > budget`: `total -= weights[left]; left += 1`; then `best = max(best, right - left + 1)`."
+      ],
+      "reference_solution": "def longest_under_budget(weights, budget):\n    left = 0\n    total = 0\n    best = 0\n    for right, weight in enumerate(weights):\n        total += weight\n        while total > budget:\n            total -= weights[left]\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n"
+    },
+    {
+      "id": "prob_longest_unique_run",
+      "title": "A run of unique tags",
+      "statement": "A log stream is a list of tags in arrival order. Return the length of the longest contiguous run in which no tag repeats.",
+      "difficulty": "medium",
+      "patterns": ["sliding-window", "arrays"],
+      "examples": [
+        {"input": "tags = [\"a\", \"b\", \"a\", \"c\", \"b\"]", "output": "3", "why": "\"b a c\" has no repeats"}
+      ],
+      "constraints": ["0 <= len(tags) <= 100000", "tags are short strings"],
+      "starter_code": {"python": "def longest_unique_run(tags):\n    pass\n"},
+      "tests": {
+        "kind": "function",
+        "entry": "longest_unique_run",
+        "cases": [
+          {"name": "example", "args": [["a", "b", "a", "c", "b"]], "expected": 3},
+          {"name": "empty", "args": [[]], "expected": 0},
+          {"name": "all same", "args": [["a", "a"]], "expected": 1},
+          {"name": "all unique", "args": [["a", "b", "c"]], "expected": 3},
+          {"name": "repeat around", "args": [["a", "b", "b", "a"]], "expected": 2}
+        ]
+      },
+      "hints": [
+        "When a tag repeats, what is the smallest move that makes the window valid again?",
+        "Remember the last index of each tag. On a repeat inside the window, jump `left` to just after that index.",
+        "`last[tag] >= left` means a repeat inside; set `left = last[tag] + 1`. Then update `last[tag]` and the best length."
+      ],
+      "reference_solution": "def longest_unique_run(tags):\n    last = {}\n    left = 0\n    best = 0\n    for right, tag in enumerate(tags):\n        if tag in last and last[tag] >= left:\n            left = last[tag] + 1\n        last[tag] = right\n        best = max(best, right - left + 1)\n    return best\n"
+    }
+  ]
+}

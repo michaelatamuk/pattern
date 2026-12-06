@@ -96,9 +96,11 @@ def test_unknown_step_is_refused():
 
 
 def test_packaged_content_is_valid():
-    path = Path(__file__).resolve().parents[2] / "src" / "pattern" / "resources" / "dojo" / "two-pointers.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    assert len(data) == 5
+    folder = Path(__file__).resolve().parents[2] / "src" / "pattern" / "resources" / "dojo"
+    data = {}
+    for path in sorted(folder.glob("*.json")):
+        data.update(json.loads(path.read_text(encoding="utf-8")))
+    assert len(data) == 7
     for problem_id, spec in data.items():
         progress = dojo.progress(spec, {})
         assert progress["next"] == "goal", problem_id
@@ -107,4 +109,5 @@ def test_packaged_content_is_valid():
             assert step["type"] in {"text", "choice", "pointer", "texts"}, (problem_id, step_id)
             if step["type"] == "choice":
                 assert 0 <= step["correct"] < len(step["options"]), (problem_id, step_id)
-                assert str(step["correct"]) == "0" or True
+            if step["type"] == "text":
+                assert step.get("example"), (problem_id, step_id)

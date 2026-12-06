@@ -83,18 +83,20 @@ def patterns_for_week(plan: dict[str, Any], week: int) -> list[dict[str, Any]]:
 
 def next_pattern(ctx: Context) -> str:
     plan = ctx.plans.current()
+    levels = progress.levels(ctx)
+    order = graph(ctx).learning_order(levels)
+    candidates: list[str] = []
     if plan:
         week = current_week(plan)
         items = patterns_for_week(plan, week) + list(plan.get("items", []))
-        for item in items:
-            pattern_id = str(item["pattern_id"])
-            if any(problem["primary_pattern"] == pattern_id for problem in ctx.problems.list()):
-                return pattern_id
-    levels = progress.levels(ctx)
-    order = graph(ctx).learning_order(levels)
-    for pattern_id in order:
-        if any(problem["primary_pattern"] == pattern_id for problem in ctx.problems.list()):
-            return pattern_id
+        candidates = [str(item["pattern_id"]) for item in items]
+    candidates = list(dict.fromkeys(candidates + order))
+    available = {str(problem["primary_pattern"]) for problem in ctx.problems.list()}
+    rank = {"untested": 0, "learning": 1, "practiced": 2, "transferred": 3, "mastered": 4}
+    with_content = [pattern_id for pattern_id in candidates if pattern_id in available]
+    if with_content:
+        # Least-mastered topic first; stable order breaks ties by plan order.
+        return min(with_content, key=lambda pattern_id: rank.get(levels.get(pattern_id, "untested"), 0))
     return order[0] if order else "two-pointers"
 
 

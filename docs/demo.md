@@ -90,7 +90,9 @@ to three days. A wrong answer resets it to one.
 
 ## 5. Patterns and mastery
 
-**Patterns** → **Two pointers**. You can see:
+**Patterns** → **Two pointers**. The graph has 18 patterns; two have full content:
+two pointers (five problems) and sliding window (two), each with a dojo and verified
+variants. You can see:
 
 - the level and score projected from evidence;
 - the gates (independent solve, variant, explanation, recent recall);

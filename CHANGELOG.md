@@ -13,6 +13,10 @@
 - Model can be connected in Settings, with a live **Test connection**; the key is
   encrypted with a per-install key and never returned by the API. Environment keys
   still win.
+- Second pattern end to end: sliding window with two original problems, dojo
+  scenarios and verified variants.
+- Judge retries once on an infrastructure failure and waits ten seconds by default;
+  a wrong answer is never retried.
 - Today rebuilt around one mission and a proof card; Report claims are stamped
   cards; evidence is shown as receipts; review is one recall card at a time.
 - README rewritten product-first with screenshots.

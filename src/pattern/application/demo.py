@@ -53,8 +53,9 @@ def seed_catalog(ctx: Context) -> None:
             reference = str(item["reference_solution"])
             tests = item["tests"]
             report = ctx.judge.verify_reference(reference, tests)
-            if not report.ok and not report.results and report.error:
-                # The harness did not run (resource pressure, spawn failure). Retry once.
+            if not report.ok and ((not report.results and report.error) or report.timed_out):
+                # Infrastructure noise (spawn failure or a slow cold start), not a
+                # wrong answer. Retry once before deciding.
                 report = ctx.judge.verify_reference(reference, tests)
             if not report.ok and not report.results:
                 # Still no per-case result: this is an environment problem, not a
