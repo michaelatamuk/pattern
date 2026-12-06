@@ -95,7 +95,11 @@ export function PatternsView({ id }: { id?: string }) {
               <MasteryBadge level={card.level} score={card.score} />
             </div>
             <div className="bar"><span style={{ width: `${Math.round(card.score * 100)}%` }} /></div>
-            <div className="muted small">{card.evidence_count} evidence · {card.reasons[0] || "no blockers recorded"}</div>
+            <div className="muted small">
+              {card.evidence_count === 0
+                ? "no evidence yet — start with the dojo"
+                : `${card.evidence_count} evidence · ${card.reasons[0] || "no blockers recorded"}`}
+            </div>
           </button>
         ))}
       </div>
