@@ -29,13 +29,26 @@ def generate_plan(ctx: Context) -> dict[str, Any]:
     levels = progress.levels(ctx)
     pattern_graph = graph(ctx)
     order = pattern_graph.learning_order(levels)
+    available = {str(item["primary_pattern"]) for item in ctx.problems.list()}
 
-    def priority(pattern_id: str) -> tuple[int, int, int]:
-        ready = 0 if pattern_graph.readiness(pattern_id, levels)["ready"] else 1
-        rank = {"untested": 0, "learning": 1, "practiced": 2, "transferred": 3, "mastered": 4}
-        return (ready, rank.get(levels.get(pattern_id, "untested"), 0), len(pattern_graph.prerequisites(pattern_id)))
+    def has_problems(pattern_id: str) -> bool:
+        return pattern_id in available
 
-    ordered = sorted(order, key=priority)
+    ordered = sorted(
+        order,
+        key=lambda pattern_id: (
+            0
+            if pattern_graph.readiness(
+                pattern_id,
+                {
+                    pid: ("practiced" if not has_problems(pid) else levels.get(pid, "untested"))
+                    for pid in pattern_graph.nodes
+                },
+            )["ready"]
+            else 1,
+            0 if has_problems(pattern_id) else 1,
+        ),
+    )
     per_week = max(1, (len(ordered) + weeks - 1) // weeks)
     items: list[dict[str, Any]] = []
     for index, pattern_id in enumerate(ordered):

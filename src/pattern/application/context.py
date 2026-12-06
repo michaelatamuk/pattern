@@ -70,7 +70,67 @@ class Context:
     def model_configured(self) -> bool:
         from ..config import model_configured
 
-        return model_configured(self.settings)
+        return model_configured(self.settings) or bool(self.model_key())
+
+    # -- model secret ----------------------------------------------------
+    def set_model_key(self, value: str) -> dict[str, Any]:
+        from ..domain.clock import utc_now
+        from ..store.secrets import encrypt
+
+        clean = (value or "").strip()
+        if len(clean) < 8:
+            from ..domain.errors import Validation
+
+            raise Validation("That does not look like an API key.")
+        token = encrypt(self.settings.home, clean)
+        hint = clean[-4:] if len(clean) >= 12 else ""
+        self.ops.put_setting(
+            "secret:model_api_key",
+            {"ciphertext": token, "hint": hint, "updated_at": utc_now()},
+        )
+        self.audit("secret.updated", "secret", "model_api_key", {"hint": hint})
+        return self.model_secret_meta()
+
+    def model_key(self) -> str:
+        from ..config import model_api_key
+        from ..store.secrets import decrypt
+
+        env = model_api_key(self.settings)
+        if env:
+            return env
+        row = self.ops.get_setting("secret:model_api_key") or {}
+        token = row.get("ciphertext") if isinstance(row, dict) else None
+        if not token:
+            return ""
+        return decrypt(self.settings.home, str(token))
+
+    def model_secret_meta(self) -> dict[str, Any]:
+        from ..config import model_api_key
+
+        if model_api_key(self.settings):
+            return {"configured": True, "source": "environment", "hint": ""}
+        row = self.ops.get_setting("secret:model_api_key") or {}
+        if isinstance(row, dict) and row.get("ciphertext"):
+            return {
+                "configured": True,
+                "source": "local",
+                "hint": row.get("hint", ""),
+                "updated_at": row.get("updated_at", ""),
+            }
+        return {"configured": False, "source": "", "hint": ""}
+
+    def clear_model_key(self) -> None:
+        self.ops.put_setting("secret:model_api_key", {})
+        self.audit("secret.deleted", "secret", "model_api_key")
+
+    def model_overrides(self) -> dict[str, str]:
+        row = self.ops.get_setting("ai_overrides") or {}
+        return row if isinstance(row, dict) else {}
+
+    def set_model_overrides(self, base_url: str, model: str) -> dict[str, str]:
+        clean = {"base_url": (base_url or "").strip(), "model": (model or "").strip()}
+        self.ops.put_setting("ai_overrides", clean)
+        return clean
 
 
 def open_context(

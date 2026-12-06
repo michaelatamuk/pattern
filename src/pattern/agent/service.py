@@ -74,8 +74,14 @@ class AgentService:
         self.ctx.agent.update_run(run_id, {"status": "running", "started_at": _now(), "error": ""})
         state = _state(run)
         messages = state.get("messages") or []
+        overrides = self.ctx.model_overrides()
         try:
-            provider = provider_from_settings(self.ctx.settings)
+            provider = provider_from_settings(
+                self.ctx.settings,
+                key=self.ctx.model_key(),
+                base_url=overrides.get("base_url") or None,
+                model=overrides.get("model") or None,
+            )
         except Exception as exc:
             self.ctx.agent.update_run(
                 run_id,

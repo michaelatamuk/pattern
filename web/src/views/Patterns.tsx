@@ -50,20 +50,16 @@ export function PatternsView({ id }: { id?: string }) {
         <Card>
           <SectionHead eyebrow="evidence" title="What is behind this level" />
           {card.components.length === 0 ? <p className="muted">No evidence yet. Practice this pattern to start.</p> : (
-            <table className="data-table">
-              <thead><tr><th>Evidence</th><th>Kind</th><th>Weight</th><th>Quality</th><th>Contribution</th></tr></thead>
-              <tbody>
-                {card.components.map((component) => (
-                  <tr key={`${component.evidence_id}-${component.kind}`}>
-                    <td><code>{component.evidence_id.slice(-8)}</code></td>
-                    <td>{component.kind.replace(/_/g, " ")}</td>
-                    <td>{component.weight}</td>
-                    <td>{Math.round(component.quality * 100)}%</td>
-                    <td>{component.contribution}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="receipts">
+              {card.components.map((component) => (
+                <div key={`${component.evidence_id}-${component.kind}`} className="receipt">
+                  <code>{component.evidence_id.slice(-8)}</code>
+                  <strong>{component.kind.replace(/_/g, " ")}</strong>
+                  <span>{component.weight} × {Math.round(component.quality * 100)}%</span>
+                  <b>{component.contribution}</b>
+                </div>
+              ))}
+            </div>
           )}
           {card.reasons.length > 0 && <ul className="reasons">{card.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
         </Card>

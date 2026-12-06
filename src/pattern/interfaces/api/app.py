@@ -44,10 +44,11 @@ from ...application import (
     review as review_service,
 )
 from ...application.context import open_context
-from ...config import Settings, load_settings, model_api_key, model_configured
+from ...config import Settings, load_settings, model_api_key
 from ...domain.errors import PatternError
 from ...store.migrate import migration_status
 from ...worker.runtime import status as worker_status
+from .dojo_routes import router as dojo_router
 from .schemas import (
     AgentRunIn,
     DataDeleteIn,
@@ -59,6 +60,7 @@ from .schemas import (
     MockAnswerIn,
     MockCreateIn,
     MockFinishIn,
+    ModelSettingsIn,
     ProblemIn,
     ProfileIn,
     ReportExportIn,
@@ -99,6 +101,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.ctx = ctx
     app.state.agents = agents
+    app.include_router(dojo_router)
     dist = cfg.static_dir
 
     @app.middleware("http")
@@ -126,6 +129,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         status_code=403,
                     )
         response = await call_next(request)
+        if (response.headers.get("content-type") or "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -153,9 +158,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "worker": worker_status(ctx),
             "ai": {
                 "provider": cfg.ai_provider,
-                "model": cfg.ai_model,
-                "base_url": cfg.ai_base_url,
-                "configured": model_configured(cfg),
+                "model": ctx.model_overrides().get("model") or cfg.ai_model,
+                "base_url": ctx.model_overrides().get("base_url") or cfg.ai_base_url,
+                "configured": ctx.model_configured(),
             },
             "counts": ctx.ops.counts(),
             "coverage": COVERAGE,
@@ -167,7 +172,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "ok": True,
             "schema": migration_status(ctx.db),
             "dist": dist.is_dir(),
-            "model_configured": model_configured(cfg),
+            "model_configured": ctx.model_configured(),
         }
 
     @app.get("/api/doctor")
@@ -467,13 +472,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # -- settings / data -------------------------------------------------
     @app.get("/api/settings")
     def get_settings() -> dict[str, Any]:
+        overrides = ctx.model_overrides()
         return {
             "model": {
                 "provider": cfg.ai_provider,
-                "model": cfg.ai_model,
-                "base_url": cfg.ai_base_url,
-                "key_configured": model_configured(cfg),
+                "model": overrides.get("model") or cfg.ai_model,
+                "base_url": overrides.get("base_url") or cfg.ai_base_url,
+                "key_configured": ctx.model_configured(),
                 "key_env": cfg.ai_key_env,
+                "secret": ctx.model_secret_meta(),
+                "env_hint": f"Set {cfg.ai_key_env} in your shell and restart.",
             },
             "home": str(cfg.home),
             "host": cfg.host,
@@ -483,6 +491,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "preferences": ctx.ops.get_setting("preferences") or {},
             "worker": worker_status(ctx),
         }
+
+    @app.put("/api/settings/model")
+    def put_model_settings(body: ModelSettingsIn) -> dict[str, Any]:
+        if body.api_key.strip():
+            ctx.set_model_key(body.api_key)
+        if body.base_url.strip() or body.model.strip():
+            ctx.set_model_overrides(body.base_url, body.model)
+        ctx.audit("settings.model_updated", "settings", "model")
+        return {
+            "model": {
+                "provider": cfg.ai_provider,
+                "model": ctx.model_overrides().get("model") or cfg.ai_model,
+                "base_url": ctx.model_overrides().get("base_url") or cfg.ai_base_url,
+                "key_configured": ctx.model_configured(),
+                "secret": ctx.model_secret_meta(),
+            }        }
+
+    @app.delete("/api/settings/model")
+    def delete_model_settings() -> dict[str, Any]:
+        ctx.clear_model_key()
+        return {"model": {"key_configured": ctx.model_configured(), "secret": ctx.model_secret_meta()}}
 
     @app.put("/api/settings")
     def put_settings(body: SettingsIn) -> dict[str, Any]:

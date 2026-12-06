@@ -1,0 +1,559 @@
+{
+  "prob_pair_sum_sorted": {
+    "hook": "Two markers, one sorted shelf. Find the pair without scanning twice.",
+    "full_problem": "A shelf holds prices sorted from cheapest to most expensive. Given the sorted list `prices` and a budget `target`, return the 0-based indices [i, j] (i < j) of two prices that add up to exactly the budget, or [] if no pair exists. At most one answer.",
+    "visual": {
+      "kind": "array",
+      "values": [
+        2,
+        7,
+        11,
+        15
+      ],
+      "lo": 0,
+      "hi": 3,
+      "target": 9,
+      "label": "2 + 15 = 17, budget 9"
+    },
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [
+          [
+            "pair",
+            "prices",
+            "indices",
+            "two"
+          ],
+          [
+            "sum",
+            "add",
+            "budget",
+            "target"
+          ]
+        ],
+        "min_words": 4,
+        "ok": "Find two prices whose sum is the budget and return their indices.",
+        "why": "Naming the output decides the loop, the markers and the tests.",
+        "example": "Return the indices of two prices that add up to the budget."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What stays true on every step?",
+        "options": [
+          "If the sum is too small, nothing left of the left marker can pair with this right end.",
+          "The window between the markers always contains an answer, so either marker may move.",
+          "Sorted order stops mattering once the markers are placed."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "No marker is safe to move unless the sum tells you which side to discard.",
+          "2": "Sorted order is the reason discarding a side is safe at all."
+        },
+        "ok": "Yes. The sorted order is what makes each move safe."
+      },
+      "move": {
+        "type": "pointer",
+        "prompt": "The sum is 17, the budget is 9. Which marker moves?",
+        "correct": "right",
+        "ok": "Right moves left. The right price is too expensive for any partner.",
+        "wrong": {
+          "left": "Moving the left marker raises the sum further. Follow the sum.",
+          "both": "One move at a time: the invariant decides which side is hopeless."
+        }
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers, not an essay.",
+        "prompts": [
+          {
+            "q": "Why is it safe to discard the right end?",
+            "keywords": [
+              "too large",
+              "greater",
+              "smaller",
+              "discard",
+              "sorted",
+              "big"
+            ],
+            "hint": "Talk about the sum being too large."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "constant",
+              "o(1)",
+              "n"
+            ],
+            "hint": "One pass, two indices."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "empty",
+              "duplicate",
+              "negative",
+              "single",
+              "one",
+              "no pair"
+            ],
+            "hint": "Name a concrete input."
+          }
+        ],
+        "required": 2,
+        "ok": "That is the understanding, in your words."
+      }
+    }
+  },
+  "prob_valid_palindrome": {
+    "hook": "Two readers walk inward through a noisy line. Do they always agree?",
+    "full_problem": "A log line is a palindrome if its letters and digits read the same forwards and backwards, ignoring case, spaces and punctuation. Given `text`, return True or False. An empty or punctuation-only line is a palindrome.",
+    "visual": {
+      "kind": "chars",
+      "values": [
+        "r",
+        "a",
+        "c",
+        "e",
+        "c",
+        "a",
+        "r"
+      ],
+      "lo": 0,
+      "hi": 6,
+      "label": "r = r"
+    },
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [
+          [
+            "same",
+            "palindrome",
+            "both",
+            "forwards",
+            "backwards",
+            "mirror"
+          ],
+          [
+            "letters",
+            "digits",
+            "ignore",
+            "case",
+            "punctuation",
+            "characters"
+          ]
+        ],
+        "min_words": 4,
+        "ok": "Check that the letters and digits read the same both ways, ignoring case and punctuation.",
+        "why": "Naming the rule is the whole problem; the loop only follows it.",
+        "example": "True if the letters and digits read the same both ways, ignoring case and punctuation."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What do the two readers guarantee?",
+        "options": [
+          "Everything outside the pair already matched; only the inside is unknown.",
+          "Every character has been compared at least once.",
+          "The middle character matters most."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "Each step only compares one new pair; the outside is already settled.",
+          "2": "The middle is the last thing you reach, not the thing that decides."
+        },
+        "ok": "Right: compare outward-in and shrink the unknown window."
+      },
+      "move": {
+        "type": "pointer",
+        "prompt": "The outer characters match. What moves?",
+        "correct": "both",
+        "ok": "Both move inward. The matched pair is done.",
+        "wrong": {
+          "left": "You would compare the same right character twice.",
+          "right": "You would compare the same left character twice."
+        }
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {
+            "q": "When do you return false?",
+            "keywords": [
+              "mismatch",
+              "different",
+              "not equal",
+              "compare"
+            ],
+            "hint": "Say what a mismatch means."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "constant",
+              "o(1)",
+              "n"
+            ],
+            "hint": "No copy of the string."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "empty",
+              "punctuation",
+              "single",
+              "one",
+              "digit"
+            ],
+            "hint": "Name a line with no letters."
+          }
+        ],
+        "required": 2,
+        "ok": "Clear."
+      }
+    }
+  },
+  "prob_move_zeroes": {
+    "hook": "One reader scans, one writer builds the answer in place.",
+    "full_problem": "A queue contains zeros and non-zero values. Return a new list with every zero moved to the end while the relative order of the non-zero values is preserved. One pass, no sorting.",
+    "visual": {
+      "kind": "array",
+      "values": [
+        0,
+        1,
+        0,
+        3,
+        12
+      ],
+      "label": "write = next non-zero slot"
+    },
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [
+          [
+            "zero",
+            "zeros"
+          ],
+          [
+            "end",
+            "last",
+            "back",
+            "after"
+          ],
+          [
+            "order",
+            "preserve",
+            "same"
+          ]
+        ],
+        "min_words": 5,
+        "ok": "Move every zero to the end and keep the other values in order.",
+        "why": "Naming the promised result fixes what the write marker must do.",
+        "example": "All zeros at the end, everything else in its original order."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What does the write marker always point at?",
+        "options": [
+          "The next slot where the next non-zero value belongs.",
+          "The first zero seen so far.",
+          "The end of the list."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "The writer is about placement, not about remembering zeros.",
+          "2": "The end is where zeros are filled after the pass."
+        },
+        "ok": "Yes: everything before the writer is already final."
+      },
+      "move": {
+        "type": "choice",
+        "prompt": "The reader sees 0. What happens?",
+        "options": [
+          "Write it and advance both markers.",
+          "Only the reader advances.",
+          "Swap it with the last element."
+        ],
+        "correct": 1,
+        "feedback": {
+          "0": "Writing a zero would place it in the middle, not the end.",
+          "2": "Swapping breaks the order of the other values."
+        },
+        "ok": "Only the reader moves; zeros are appended later."
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {
+            "q": "Why does the order survive?",
+            "keywords": [
+              "write",
+              "order",
+              "read",
+              "append",
+              "preserve"
+            ],
+            "hint": "Say what writes values and when."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "constant",
+              "o(1)",
+              "n"
+            ],
+            "hint": "One pass."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "all zeros",
+              "empty",
+              "single",
+              "no zero",
+              "one"
+            ],
+            "hint": "What if every value is zero?"
+          }
+        ],
+        "required": 2,
+        "ok": "Good."
+      }
+    }
+  },
+  "prob_container_water": {
+    "hook": "Two walls hold water. The shorter one is the bottleneck.",
+    "full_problem": "You are given wall heights in a line. Choose two walls; the water they hold is min(height[i], height[j]) * (j - i). Return the maximum amount of water any pair of walls can hold.",
+    "visual": {
+      "kind": "bars",
+      "values": [
+        1,
+        8,
+        6,
+        2,
+        5,
+        4,
+        8,
+        3,
+        7
+      ],
+      "lo": 0,
+      "hi": 8,
+      "target": null,
+      "label": "min(1, 7) × 8 = 8"
+    },
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [
+          [
+            "water",
+            "area",
+            "volume",
+            "hold"
+          ],
+          [
+            "max",
+            "maximum",
+            "largest",
+            "most"
+          ]
+        ],
+        "min_words": 4,
+        "ok": "Maximise the area between two walls.",
+        "why": "Naming what is maximised tells you what to compare at each step.",
+        "example": "The largest area between two walls."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What limits the water for a fixed pair?",
+        "options": [
+          "The shorter wall: raising the taller one changes nothing.",
+          "The taller wall, because it sets the height.",
+          "The distance only; heights do not matter."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "Water spills over the shorter wall, so that is the cap.",
+          "2": "Distance matters, but height caps the area."
+        },
+        "ok": "Right: the shorter wall caps the water."
+      },
+      "move": {
+        "type": "pointer",
+        "prompt": "The left wall is 1, the right wall is 7. Which can be discarded?",
+        "correct": "left",
+        "ok": "Move the shorter wall inward; keeping it cannot beat the current width.",
+        "wrong": {
+          "right": "The taller wall is the only possible source of a taller cap later.",
+          "both": "One at a time: only the shorter side is hopeless."
+        }
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {
+            "q": "Why is moving the shorter wall safe?",
+            "keywords": [
+              "shorter",
+              "cap",
+              "width",
+              "cannot",
+              "beats"
+            ],
+            "hint": "Width shrinks, so the cap must grow."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "constant",
+              "o(1)",
+              "n"
+            ],
+            "hint": "One pass."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "two",
+              "equal",
+              "zero",
+              "single",
+              "same"
+            ],
+            "hint": "Only two walls, or equal heights."
+          }
+        ],
+        "required": 2,
+        "ok": "Solid."
+      }
+    }
+  },
+  "prob_trapping_rain": {
+    "hook": "Water above a bar is set by the smaller of the two sides.",
+    "full_problem": "A skyline is given as a list of building heights (each width 1). After it rains, water collects in the gaps. Return the total units of trapped water.",
+    "visual": {
+      "kind": "bars",
+      "values": [
+        0,
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        3
+      ],
+      "lo": 0,
+      "hi": 7,
+      "target": null,
+      "label": "left max 0, right max 3"
+    },
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [
+          [
+            "water",
+            "trap",
+            "trapped",
+            "units"
+          ],
+          [
+            "total",
+            "sum",
+            "all",
+            "amount"
+          ]
+        ],
+        "min_words": 4,
+        "ok": "Return the total units of water trapped between the bars.",
+        "why": "Naming the quantity keeps the pointer rule honest.",
+        "example": "The total units of water trapped after rain."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What sets the water above one bar?",
+        "options": [
+          "The smaller of the tallest bar on its left and the tallest on its right.",
+          "The tallest bar anywhere in the skyline.",
+          "Its own height only."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "A far-away tall bar does not hold water over this one unless it is on one side.",
+          "2": "Water is the gap above the bar, not the bar."
+        },
+        "ok": "Right: water = min(left max, right max) − height."
+      },
+      "move": {
+        "type": "pointer",
+        "prompt": "Which side can you settle first here?",
+        "correct": "left",
+        "ok": "The shorter side is settled by its own max; move it inward.",
+        "wrong": {
+          "right": "The right side is taller, so the left side already has the smaller max.",
+          "both": "Settle one side at a time."
+        }
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {
+            "q": "Why track one max per side?",
+            "keywords": [
+              "min",
+              "left",
+              "right",
+              "max",
+              "smaller"
+            ],
+            "hint": "The water uses the smaller bound."
+          },
+          {
+            "q": "Time and space?",
+            "keywords": [
+              "o(n)",
+              "linear",
+              "constant",
+              "o(1)",
+              "n"
+            ],
+            "hint": "Two pointers, no extra arrays."
+          },
+          {
+            "q": "One edge case.",
+            "keywords": [
+              "empty",
+              "single",
+              "flat",
+              "no water",
+              "increasing"
+            ],
+            "hint": "A monotic skyline traps nothing."
+          }
+        ],
+        "required": 2,
+        "ok": "Good."
+      }
+    }
+  }
+}

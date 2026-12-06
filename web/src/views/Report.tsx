@@ -98,21 +98,28 @@ export function ReportView({ notify }: { notify: (message: string) => void }) {
           </div>
           <Card>
             <SectionHead eyebrow="patterns" title="Mastery and claims" aside={<Pill tone="info">{current.status}</Pill>} />
-            <table className="data-table">
-              <thead><tr><th>Pattern</th><th>Level</th><th>Score</th><th>Evidence</th><th>Claim</th></tr></thead>
-              <tbody>
-                {(payload.patterns || []).map((card: any) => (
-                  <tr key={card.pattern_id}>
-                    <td>{card.name}</td>
-                    <td><MasteryBadge level={card.level} /></td>
-                    <td>{Math.round((card.score || 0) * 100)}%</td>
-                    <td>{card.evidence_count}</td>
-                    <td><Pill tone={card.validation === "grounded" ? "good" : card.validation === "rejected" ? "bad" : "warn"}>{card.validation}</Pill></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {(payload.patterns || []).length === 0 && <p className="muted">No pattern has evidence yet.</p>}
+            <div className="claim-list">
+              {(payload.patterns || []).map((card: any) => (
+                <div key={card.pattern_id} className="claim-card">
+                  <div className="claim-head">
+                    <div>
+                      <strong>{card.name}</strong>
+                      <div className="muted small">{card.evidence_count} evidence item(s)</div>
+                    </div>
+                    <div className="claim-badges">
+                      <MasteryBadge level={card.level} />
+                      <span className={`stamp ${card.validation}`}>{card.validation === "needs_review" ? "needs review" : card.validation}</span>
+                    </div>
+                  </div>
+                  <div className="bar"><span style={{ width: `${Math.round((card.score || 0) * 100)}%` }} /></div>
+                  <p className="claim-text">{card.claim}</p>
+                  {card.reasons?.length ? (
+                    <ul className="reasons">{card.reasons.slice(0, 2).map((reason: string) => <li key={reason}>{reason}</li>)}</ul>
+                  ) : null}
+                </div>
+              ))}
+              {(payload.patterns || []).length === 0 && <p className="muted">No pattern has evidence yet.</p>}
+            </div>
             <div className="muted small">{payload.note}</div>
           </Card>
           <Card>

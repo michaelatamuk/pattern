@@ -25,8 +25,7 @@ const NAV = [
 
 function active(route: Route, path: string) {
   if (path === "/") return route.name === "today";
-  const head = path.slice(1);
-  return route.name === head || (head === "patterns" && route.name === "patterns") || (head === "practice" && route.name === "practice") || (head === "mock" && route.name === "mock");
+  return route.name === path.slice(1);
 }
 
 export default function App() {
@@ -77,52 +76,49 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="rail">
-        <a className="brand" href={href("/")} aria-label="Pattern home">
-          <span className="brand-mark"><Icon name="spark" size={22} /></span>
-          <span className="brand-copy"><strong>Pattern</strong><span>interview coach</span></span>
+      <header className="topnav">
+        <a className="topnav-brand" href={href("/")} aria-label="Pattern home">
+          <span className="mark"><Icon name="spark" size={16} /></span>
+          <span>
+            <strong>Pattern</strong>{" "}
+            <span>coach</span>
+          </span>
         </a>
-        <nav className="nav" aria-label="Primary">
+        <nav className="topnav-nav" aria-label="Primary">
           {NAV.map((item) => (
             <a key={item.path} href={href(item.path)} className={`nav-item ${active(route, item.path) ? "active" : ""}`}>
-              <Icon name={item.icon} size={17} />
+              <Icon name={item.icon} size={15} />
               <span>{item.label}</span>
             </a>
           ))}
         </nav>
-        <div className="rail-spacer" />
-        <div className="rail-status">
-          <div className={`status-dot ${model?.configured ? "on" : "off"}`} />
-          <div>
-            <strong>{model?.configured ? "Model ready" : "Offline coach"}</strong>
-            <span>{model?.configured ? model.model : "Deterministic hints still work"}</span>
-          </div>
-        </div>
-        <div className="rail-status">
-          <div className={`status-dot ${worker?.held ? "on" : "off"}`} />
-          <div>
-            <strong>{worker?.held ? "Worker running" : "Worker idle"}</strong>
-            <span>{worker?.held ? "reviews and missions" : "run `pattern worker`"}</span>
-          </div>
-        </div>
-        <nav className="nav nav-bottom">
-          <a className={`nav-item ${route.name === "settings" ? "active" : ""}`} href={href("/settings")}>
-            <Icon name="settings" size={17} /><span>Settings</span>
-          </a>
-          <button className="nav-item theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-            <Icon name={theme === "light" ? "moon" : "sun"} size={17} /><span>{theme === "light" ? "Dark" : "Light"}</span>
+        <div className="topnav-actions">
+          <span className="top-status" title={model?.configured ? `Model ${model.model}` : "No model key: deterministic coaching"}>
+            <i className={`dot ${model?.configured ? "on" : ""}`} />
+            <span className="label">{model?.configured ? "model on" : "offline"}</span>
+          </span>
+          <span className="top-status" title={worker?.held ? "Worker running" : "Worker idle"}>
+            <i className={`dot ${worker?.held ? "on" : ""}`} />
+            <span className="label">{worker?.held ? "worker" : "worker idle"}</span>
+          </span>
+          <button className="icon-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark" : "Switch to light"}>
+            <Icon name={theme === "light" ? "moon" : "sun"} size={15} />
           </button>
-        </nav>
-      </aside>
+          <a className={`icon-toggle ${route.name === "settings" ? "active" : ""}`} href={href("/settings")} aria-label="Settings">
+            <Icon name="settings" size={15} />
+          </a>
+        </div>
+      </header>
+
       <main className="main">
-        <header className="topbar">
+        <div className="topbar">
           <div className="topbar-date">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
           <div className="topbar-actions">
             <button className="ask-chip" onClick={() => navigate("/practice")}>
               <Icon name="spark" size={14} /> What should I do today?
             </button>
           </div>
-        </header>
+        </div>
         <div className="content">{view}</div>
       </main>
       <Toast message={toast} onDone={() => setToast("")} />

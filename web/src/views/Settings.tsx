@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { api, errorMessage } from "../api";
-import { Button, Card, ErrorBox, Icon, Pill, SectionHead, Spinner } from "../components";
+import { useEffect, useState } from "react";
+import { api, errorMessage } from "../api";import { Button, Card, ErrorBox, Icon, Pill, SectionHead, Spinner } from "../components";
 import { useApi } from "../hooks";
 
 export function SettingsView({ notify }: { notify: (message: string) => void }) {
@@ -8,6 +7,42 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
   const doctor = useApi<any>("/api/doctor");
   const [scopes, setScopes] = useState<string[]>(["exports", "logs", "database"]);
   const [busy, setBusy] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [modelName, setModelName] = useState("");
+
+  useEffect(() => {
+    if (!settings.data?.model) return;
+    setBaseUrl((current) => current || settings.data.model.base_url || "");
+    setModelName((current) => current || settings.data.model.model || "");
+  }, [settings.data]);
+
+  const saveModel = async () => {
+    setBusy(true);
+    try {
+      await api.put("/api/settings/model", { api_key: apiKey, base_url: baseUrl, model: modelName });
+      setApiKey("");
+      settings.reload();
+      notify("Model settings saved. New runs will use them.");
+    } catch (reason) {
+      notify(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeModel = async () => {
+    setBusy(true);
+    try {
+      await api.del("/api/settings/model");
+      settings.reload();
+      notify("Saved key removed. Pattern is offline again.");
+    } catch (reason) {
+      notify(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const run = async (label: string, fn: () => Promise<any>) => {
     setBusy(true);
@@ -32,23 +67,52 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
         <div>
           <div className="eyebrow">settings</div>
           <h1>Local-first, no account</h1>
-          <p className="lede">Your code, explanations and evidence stay on this machine. The model key is read from the environment and never returned.</p>
+          <p className="lede">Your code, explanations and evidence stay on this machine. A model key is optional: add it here and it is encrypted with a local key, or use an environment variable.</p>
         </div>
       </div>
 
       <div className="two-col">
         <Card>
-          <SectionHead eyebrow="model" title="Coach model" aside={<Pill tone={model.key_configured ? "good" : "warn"}>{model.key_configured ? "configured" : "offline"}</Pill>} />
-          <table className="data-table">
-            <tbody>
-              <tr><th>Provider</th><td>{model.provider}</td></tr>
-              <tr><th>Model</th><td>{model.model}</td></tr>
-              <tr><th>Base URL</th><td>{model.base_url}</td></tr>
-              <tr><th>Key env</th><td><code>{model.key_env}</code></td></tr>
-              <tr><th>Key</th><td>{model.key_configured ? "configured (hint only)" : "missing"}</td></tr>
-            </tbody>
-          </table>
-          <p className="muted small">Set the key in your shell or service environment. Pattern never stores it in the database or logs.</p>
+          <SectionHead eyebrow="model" title="Connect a coach model" aside={<Pill tone={model.key_configured ? "good" : "warn"}>{model.key_configured ? "configured" : "offline"}</Pill>} />
+          <p className="muted small">
+            Optional. Without a model, the dojo, judge, reviews, mastery and reports still work offline.
+            A model adds hint phrasing, variant drafts and mock follow-ups.
+          </p>
+          <div className="form-grid">
+            <label>Base URL
+              <input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder="https://api.openai.com/v1" />
+            </label>
+            <label>Model
+              <input value={modelName} onChange={(event) => setModelName(event.target.value)} placeholder="gpt-4o-mini" />
+            </label>
+            <label className="wide">API key
+              <input
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                onChange={(event) => setApiKey(event.target.value)}
+                placeholder={model.secret?.configured ? `saved ····${model.secret?.hint || ""}` : "sk-…"}
+              />
+            </label>
+          </div>
+          <div className="row-actions">
+            <Button onClick={saveModel} disabled={busy}>Save and use</Button>
+            {model.secret?.source === "local" && (
+              <Button variant="danger" onClick={removeModel} disabled={busy}>Remove saved key</Button>
+            )}
+          </div>
+          <div className="muted small">
+            {model.secret?.source === "environment"
+              ? `Using ${model.key_env} from the environment.`
+              : model.secret?.source === "local"
+                ? `Saved locally, encrypted with this data home's key. Updated ${model.secret?.updated_at || ""}.`
+                : "No key saved. Pattern stays offline."}
+          </div>
+          <details className="raw">
+            <summary>Use an environment variable instead</summary>
+            <pre>{`PowerShell\n  $env:${model.key_env}="sk-…"\n  pattern serve\n\nbash\n  export ${model.key_env}=sk-…\n  pattern serve`}</pre>
+            <p className="muted small">An environment key wins over the saved one and is never written to disk by Pattern.</p>
+          </details>
         </Card>
 
         <Card>

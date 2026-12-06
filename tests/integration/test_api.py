@@ -4,10 +4,11 @@ from pathlib import Path
 def test_health_and_ready(api_client):
     health = api_client.get("/api/health").json()
     assert health["ok"]
-    assert health["schema_version"] == 1
-    assert health["coverage"]
     ready = api_client.get("/api/ready").json()
     assert ready["ok"]
+    assert health["schema_version"] == ready["schema"]["current"]
+    assert health["schema_version"] >= 1
+    assert health["coverage"]
 
 
 def test_mutation_requires_client_header(api_client):
@@ -110,7 +111,7 @@ def test_agent_run_with_scripted_provider(api_client, client_headers):
     import pattern.agent.service as service_module
 
     original = service_module.provider_from_settings
-    service_module.provider_from_settings = lambda settings: provider
+    service_module.provider_from_settings = lambda *args, **kwargs: provider
     try:
         run = api_client.post("/api/agent/chat?sync=true", headers=client_headers, json={"goal": "What is today?"}).json()
     finally:
@@ -131,7 +132,7 @@ def test_question_interrupt_and_resume(api_client, client_headers):
         ]
     )
     original = service_module.provider_from_settings
-    service_module.provider_from_settings = lambda settings: provider
+    service_module.provider_from_settings = lambda *args, **kwargs: provider
     try:
         run = api_client.post("/api/agent/chat?sync=true", headers=client_headers, json={"goal": "Help me choose"}).json()
         assert run["run"]["status"] == "waiting"
@@ -160,7 +161,7 @@ def test_approval_interrupt_does_not_execute(api_client, client_headers):
         ]
     )
     original = service_module.provider_from_settings
-    service_module.provider_from_settings = lambda settings: provider
+    service_module.provider_from_settings = lambda *args, **kwargs: provider
     try:
         run = api_client.post("/api/agent/chat?sync=true", headers=client_headers, json={"goal": "export"}).json()
         assert run["run"]["status"] == "waiting"
@@ -190,3 +191,4 @@ def test_fetcher_ssrf_guard_unit():
 
     with pytest.raises(Validation):
         Fetcher().validate_target("http://127.0.0.1:8080/x")
+

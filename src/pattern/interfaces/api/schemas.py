@@ -95,6 +95,12 @@ class SettingsIn(BaseModel):
     values: dict[str, Any]
 
 
+class ModelSettingsIn(BaseModel):
+    api_key: str = ""
+    base_url: str = ""
+    model: str = ""
+
+
 class VariantGenerateIn(BaseModel):
     pattern_id: str = "two-pointers"
     parent_problem_id: str = ""

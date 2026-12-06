@@ -65,8 +65,7 @@ src/pattern/
     loop.py            ReAct loop, tools, budgets, interrupts
     providers.py       OpenAI-compatible + scripted provider
     tools.py           typed tools calling application services
-    prompts.py service.py runtime.py
-  adapters/
+    prompts.py service.py runtime.py  adapters/
     judge.py           isolated subprocess judge
     fetcher.py         pinned, redirect-safe single-page fetch
   interfaces/
@@ -113,8 +112,17 @@ A report claim is validated against the linked evidence rows and the determinist
 projection. Numbers that cannot be found make the claim `rejected`; missing
 evidence rejects it outright. Export requires a hash-bound human approval.
 
-## Agent runtime
+## Socratic Dojo
 
+`domain/dojo.py` is a deterministic step machine: **goal → invariant → move → explain**.
+Specs live with the problem content (`resources/dojo/*.json`), so a new problem adds
+questions without code. The server decides whether an answer is right and writes one
+`dojo_answer` row per step; the web view renders one question at a time and the code
+editor appears only after the reasoning steps. The existing session flow (judge,
+explanation, evidence) runs between the move and the proof step, so the dojo never
+replaces the evidence ledger.
+
+## Agent runtime
 `ReActAgent` takes a provider, typed tools, iteration and tool-call budgets and hooks
 for messages and tool calls. Every model turn and tool result is appended to the run
 state in SQLite. A tool may return an `interrupt` (question or approval); the run is

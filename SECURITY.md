@@ -11,9 +11,11 @@ and its limits honestly.
 - There is no multi-tenant auth, no account and no cloud sync.
 - SQLite is plaintext at rest. Protect the data home with OS permissions and disk
   encryption.
-- The model API key is read from the environment (`PATTERN_MODEL_API_KEY` or
-  `PATTERN_LLM_API_KEY`), never stored in the database, returned by the API or
-  written to logs.
+- The model API key can come from the environment (`PATTERN_MODEL_API_KEY` or
+  `PATTERN_LLM_API_KEY`) or be added in Settings. A key added in Settings is
+  encrypted with a per-install key file (owner-only permissions) and is never
+  returned by the API, written to logs or stored in the database as plaintext.
+  An environment key wins and is never written to disk by Pattern.
 
 ## Untrusted code execution
 

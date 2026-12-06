@@ -1,178 +1,152 @@
-# Pattern
+<p align="center">
+  <img src="docs/assets/pattern-icon.svg" width="82" alt="Pattern">
+</p>
 
-**An agentic coach for coding-interview preparation.** Pattern owns the study loop:
-goal → plan by pattern → daily mission → problem with Socratic hints → code and
-tests → explanation in your own words → transfer variant → spaced review →
-mastery update → plan adjustment.
+<h1 align="center">Pattern</h1>
 
-Pattern is not a LeetCode clone, a problem bank or a chat wrapper. It is built
-around one idea: **prove that you understand the pattern**, not that you solved
-500 problems.
+<p align="center">
+  <strong>An interview coach that makes you prove you understand the pattern.</strong><br>
+  Not another problem bank. A loop that ends in evidence — not in a problem count.
+</p>
 
+<p align="center">
+  <a href="https://github.com/michaelatamuk/pattern/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/michaelatamuk/pattern/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-1f6feb">
+  <img alt="Local-first" src="https://img.shields.io/badge/local--first-no%20account-2f7d57">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-2ea043">
+</p>
+
+---
+
+## The problem with interview prep
+
+You have 300 solved problems and still freeze on a graph question. You remember
+Two Sum and cannot move it to a new surface. Every tool gives you the same three
+things: a list, a solution, a streak. None of them can tell you whether you
+actually understand anything.
+
+Pattern is built around a different question: **what evidence would prove that you
+understand this pattern?** Then it makes you produce that evidence.
+
+<p align="center">
+  <img src="docs/assets/today.png" width="900" alt="Pattern Today: one mission, one proof card, one action">
+</p>
+<p align="center"><sub>Today: one mission, one proof card, one action. No streak, no dashboard.</sub></p>
+
+## The loop
+
+```text
+goal + timeline
+   → plan by pattern
+      → one small question
+         → the loop, the invariant, the move
+            → code + tests
+               → your explanation, in three lines
+                  → a variant with a different surface
+                     → spaced review
+                        → a mastery card that cites the evidence
 ```
-Today ──► Mission ──► Practice ──► Hint ladder ──► Tests ──► Explanation
-  │                      │                                    │
-  ├──► Plan              └──► Variant ──► Evidence ──► Mastery card
-  ├──► Review ──► Recall ──► Variant re-solve
-  ├──► Mock ──► Transcript ──► Feedback
-  ├──► Patterns ──► Pattern detail ──► Weakness report
-  ├──► Report ──► Claim review ──► Approve export (hash-bound)
-  └──► Settings ──► Model, data, privacy
-```
 
-## Why it is different
+### A session is not a page of text
 
-- **Mastery is evidence-linked.** Every level is a pure projection over an
-  immutable evidence ledger: solved problems, tests, complexity, explanation
-  rubric, hints and timing. A claim whose numbers are not in the evidence is
-  rejected; a claim without evidence is rejected.
-- **Hints are policed.** Hints come in three Socratic levels plus a gated solution
-  reveal. The server decides the level; the agent only phrases it. More than two
-  hints caps mastery at *practiced*. A solution reveal removes independent credit.
-- **Transfer, not memorisation.** A variant must be discriminative: its reference
-  solution passes, and the original problem's accepted solution fails it unchanged.
-- **Solved ≠ understood.** *Mastered* requires an independent solve, a passed
-  variant, a verified explanation and a closed-book recall within 21 days.
-- **Reviews are per pattern.** Intervals expand on success (1/3/7/21 days), reset
-  on a lapse, interleave patterns and are capped before your interview date.
-- **The plan adapts from evidence**, not from a streak counter. There is no streak
-  to lose; a missed week rebuilds the mission.
+Pattern asks **one question at a time**. It shows an array and two markers, not a
+paragraph. The question says why it is asking, and gives an example of a good answer:
 
-## How it is built
+<p align="center">
+  <img src="docs/assets/dojo.png" width="820" alt="Pattern dojo: one question, the array strip with lo and hi markers, and an example answer">
+</p>
 
-- **Local-first.** One Python package, one SQLite database, one file store, no
-  account. Everything runs on your machine; the model is optional.
-- **Three surfaces.** A React web UI (`pattern serve`), a CLI (`pattern today`,
-  `practice`, `review`, `report`, `mock`, `doctor`, ...) and a worker
-  (`pattern worker`) that schedules reviews and catches up after downtime.
-- **Agent owns the loop, kernel owns correctness.** The agent plans, asks, phrases
-  hints, drafts variants and runs mocks. The deterministic kernel owns test
-  verdicts, hint levels, mastery arithmetic, review dates, claim validation and
-  approval hashes.
-- **Human at the edge.** Exporting or sharing a report and deleting data are
-  hash-bound human approvals. The agent can prepare them, never approve or execute
-  them.
-- **A small ReAct runtime.** The agent loop is in this repository: typed tools, a
-  tool-call budget, a persisted trace, question and approval interrupts, and resume
-  from stored state. Any OpenAI-compatible tool-calling model works through one
-  adapter; a scripted provider keeps the tests model-free.
+You answer. The next piece appears only then. The editor comes after the reasoning,
+not before it. A wrong answer gets a specific correction, not "try again".
 
-## Install
-
-Requirements: Python 3.12 or 3.13. Node 20+ only if you want to rebuild the web UI.
+## Three commands
 
 ```bash
-git clone https://github.com/michaelatamuk/pattern
-cd pattern
-python -m venv .venv
-.venv/Scripts/activate        # Windows;  source .venv/bin/activate elsewhere
-pip install -e ".[dev]"
-pattern doctor
-pattern init
+pip install -e .
+pattern init --demo
 pattern serve
 ```
 
-The web UI is built into the Python package, so `pattern serve` works without
-Node. To change the UI:
+Open <http://127.0.0.1:8766>. No API key, no account, no cloud. The curated hints,
+the judge, reviews, mastery and reports all work offline. Connect a model in
+Settings (stored encrypted with a local key) when you want the coach to phrase
+hints, draft variants and run mock follow-ups.
 
-```bash
-cd web
-npm install
-npm run dev      # Vite on :5173, proxying /api to :8766
-npm run build    # writes into src/pattern/interfaces/api/static/dist
-```
+## What makes it different
 
-Open <http://127.0.0.1:8766>.
+- **Mastery is a projection, not a counter.** Every level is recomputed from an
+  immutable evidence ledger: test results, hints, timing, your explanation, a passed
+  variant, a later recall. A claim whose numbers are not in the evidence is rejected.
+- **Hints are policed.** Three Socratic levels plus a gated solution reveal. The
+  server decides the level; the coach only phrases it. More than two hints caps the
+  level at *practiced*. A reveal removes independent credit.
+- **Transfer beats repetition.** A variant must be discriminative: its reference
+  passes, and your original solution fails it unchanged. If you memorised, it shows.
+- **Solved is not understood.** *Mastered* needs an independent solve, a passed
+  variant, a verified explanation and a closed-book recall within 21 days.
+- **No streak to lose.** Miss a week and the mission is rebuilt from your evidence,
+  with no debt and no shame.
 
-## Configure a model (optional)
+<p align="center">
+  <img src="docs/assets/report.png" width="900" alt="Pattern report: evidence-linked claims with grounded and needs-review stamps">
+</p>
+<p align="center"><sub>Every claim is stamped against the ledger. Export needs a hash-bound human approval.</sub></p>
 
-Pattern works offline: curated hints, the judge, reviews, mastery and reports are
-deterministic. A model adds hint phrasing, variant generation, explanation
-narrative and mock follow-ups.
+## Who it is for
 
-```bash
-# any OpenAI-compatible endpoint with tool calling
-export PATTERN_LLM_API_KEY=...
-export PATTERN_LLM_BASE_URL=https://api.openai.com/v1   # or your provider
-export PATTERN_LLM_MODEL=gpt-4o-mini
-```
+A working engineer with a deadline and 5–10 hours a week, who can code but does not
+yet *see* patterns. Not for: contest grinding, a certificate, a shared team
+dashboard, or someone who wants the answer in the first minute.
 
-The key is read from the environment only. It is never stored in the database,
-returned by the API or written to logs. `pattern doctor` shows whether it is
-configured, never its value.
+## Status, honestly
 
-## CLI
+Pattern is an early local-first prototype. The two-pointers loop is complete:
+five original problems, verified variants, hints, judge, explanation, review, mastery,
+report, approval-gated export, a text mock and a mistake journal. The web UI is
+mid-redesign toward the one-question-at-a-time dojo; Today and Report are next.
 
-```text
-pattern init [--demo]              create the local database and seed the catalogue
-pattern serve                     local web UI (and worker unless --no-worker)
-pattern doctor                    runtime, model, database, judge and web build
-pattern worker [--once]           schedule reviews and rebuild the daily mission
-pattern today                     today's brief
-pattern plan [--generate]         show or generate the pattern plan
-pattern practice start|show|test|hint|reveal|explain|finish
-pattern review due|complete
-pattern report [--draft] [--export FILE]
-pattern mock start|answer|finish
-pattern approvals list|decide|execute
-pattern ask "..."                 run the coach on an open goal
-pattern backup | export
-```
+Known limits:
 
-## Sources and content
+- the judge is a reliability boundary (temp dir, env allowlist, timeout, output cap,
+  Windows Job Object), not a container sandbox — do not run strangers' code;
+- Python is the only first-class judge language;
+- mastery is a labelled v0 heuristic, not an interview guarantee;
+- Postgres is a documented seam, not implemented;
+- model-driven paths are covered by a scripted provider; a live-provider
+  conformance run is still to be recorded.
 
-Pattern does not scrape or redistribute LeetCode, NeetCode or company problem
-sets. The catalogue contains **original problems written for this project**
-(attribution "Pattern original", license `original`), user-provided problems and
-generated variants. A user-pasted problem URL can be imported as a single page:
-Pattern fetches exactly that URL once, never crawls the site, and stores the text
-only after you review it. Company tags are user-provided or licensed only.
+## Under the hood
 
-## Privacy
+A modular monolith: pure domain kernel, SQLite with checksummed forward migrations,
+application services shared by the API, CLI and worker, a small in-repo ReAct loop
+with typed tools and persisted interrupts, and a React UI built into the Python
+package. The agent plans and phrases; the kernel owns correctness, hint levels,
+mastery arithmetic, scheduling and approval hashes.
 
-- Local by default: SQLite at `~/.pattern/pattern.db` (or `PATTERN_HOME`).
-- Nothing leaves the machine unless you configure a model. Then the prompts you
-  trigger are sent to the provider you chose.
-- Logs redact secrets; traces are retained 30 days by default and configurable.
-- Data export and a hash-bound delete path exist in the app and CLI.
-- SQLite is plaintext at rest; protect the home directory with OS permissions and
-  disk encryption if that matters to you.
+Read [architecture](docs/architecture.md) · [user guide](docs/user-guide.md) ·
+[the plan](docs/plan/pattern-product-plan.md) ·
+[the critique](docs/critique/critique-round-1.md).
 
-## Security and limitations
+## Content and privacy
 
-Pattern is an early, local-first prototype. Read [SECURITY.md](SECURITY.md) for the
-threat model. Known limitations:
+Original problems only, written for this project, plus your own imports and generated
+variants. No scraping of LeetCode, NeetCode or company sets. A pasted URL is fetched
+once, never crawled. Everything runs on your machine; if you configure a model, the
+prompts you trigger go to that provider. The key is read from the environment and
+never stored, logged or returned.
 
-- The code judge is a **reliability boundary**, not a container-grade sandbox:
-  temp directory, environment allowlist, closed stdin, timeout, output cap and a
-  Windows Job Object (memory cap, kill-on-close). Do not use it to run code from
-  people you do not trust.
-- Python is the first-class judge language; others run only stdin/stdout tests
-  when their runtime is installed.
-- Mastery is a **v0 heuristic**, not a psychometric instrument or an interview
-  guarantee.
-- Postgres is a documented seam, not an implemented backend in v0.
-- The web UI is verified by typecheck/build and API tests; browser smoke tests
-  are a manual checklist until Playwright is added.
-- Mock interviews are text-only and formative.
-
-## Docs
-
-- [Architecture](docs/architecture.md)
-- [User guide](docs/user-guide.md)
-- [Product plan](docs/plan/pattern-product-plan.md)
-- [Critique round 1](docs/critique/critique-round-1.md)
-- [Decision log](docs/decisions/decision-log.md)
-- [Project decision sheet](docs/decisions/project-sheet.md)
+See [SECURITY.md](SECURITY.md) for the threat model and known limits.
 
 ## Develop
 
 ```bash
-pytest -q                 # 96 tests, no network, no live model
+pytest -q          # no network, no live model
 ruff check src tests
 mypy
 cd web && npm run build
 ```
+
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 

@@ -21,23 +21,28 @@ You can change the goal at any time. Plan changes are recorded as a new plan ver
 
 ## Practice
 
-**Practice** starts a session on the next problem from your plan (or a problem you
-pick). The workspace has the statement, an editor, tests, hints and explanation.
+**Practice** starts a session on the next problem from your plan, or one you pick.
+The screen is a dojo: **one question at a time**, not a page of text.
 
-1. Read the problem and write an approach.
-2. **Run tests** (Ctrl+Enter). The judge runs your code in an isolated subprocess and
-   reports each case, expected vs actual.
-3. Stuck? The **hint ladder** has three rungs: nudge, structure, outline. You cannot
-   jump levels, the structure rung needs an attempt, and the solution is gated behind
-   the outline plus an attempt with a typed confirmation. Hints are counted across
-   sessions; more than two caps mastery at *practiced*.
-4. **Explain** your approach: invariant, complexity, edge cases, an alternative you
-   rejected, and a counterfactual. The rubric scores it out of five and tells you
-   exactly what is missing before you record it.
-5. **Finish** creates evidence, updates mastery and schedules a review.
+1. **Goal.** "What should the function return? Say it in one sentence." The question
+   says why it is asking and shows an example answer. You can ask for a hint instead.
+2. **Invariant.** Choose what stays true on every step. A wrong option explains the
+   specific misconception, not just "try again".
+3. **Move.** The array strip shows the values, the `lo`/`hi` markers and the current
+   sum. Choose which marker moves; the window and the feedback follow.
+4. **Code.** Only now does the editor appear, with the skeleton. **Run tests**
+   (Ctrl+Enter) runs the deterministic judge; a failure shows the expected and actual
+   value per case. Custom cases can be added as a JSON array.
+5. **Proof.** Three short lines: invariant, complexity, one edge case. They are checked
+   against your code and become explanation evidence. An essay is not required.
+6. **Record.** Finish creates evidence, updates mastery and schedules a review.
 
-Custom test cases can be added as a JSON array:
-`[{"name": "mine", "args": [[1,2], 3], "expected": [0,1]}]`.
+Hints are level-locked: nudge, structure, outline, then a gated solution reveal that
+removes independent credit. Hints are counted across sessions; more than two caps the
+level at *practiced*.
+
+The full problem text (statement, all constraints) is available behind one
+disclosure, for people who want it. It is not the default path.
 
 ## Patterns
 
@@ -82,6 +87,12 @@ Settings shows the model configuration (never the key), runtime diagnostics, bac
 JSON export and a deletion request. Deletion is an approval-gated outbound action.
 
 ## Model configuration (optional)
+
+Easiest: open **Settings → Connect a coach model**, paste a key and choose a base URL
+and model. The key is encrypted with a per-install key file and never returned by
+the API.
+
+Or use the environment, which wins over a saved key:
 
 ```bash
 export PATTERN_MODEL_API_KEY=...      # or PATTERN_LLM_API_KEY

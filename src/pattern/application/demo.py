@@ -13,7 +13,10 @@ from typing import Any
 
 from ..domain.clock import utc_now
 from ..domain.errors import ConfigError
+from ..log import get
 from .context import Context
+
+log = get("catalog")
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -50,6 +53,14 @@ def seed_catalog(ctx: Context) -> None:
             reference = str(item["reference_solution"])
             tests = item["tests"]
             report = ctx.judge.verify_reference(reference, tests)
+            if not report.ok and not report.results and report.error:
+                # The harness did not run (resource pressure, spawn failure). Retry once.
+                report = ctx.judge.verify_reference(reference, tests)
+            if not report.ok and not report.results:
+                # Still no per-case result: this is an environment problem, not a
+                # content problem. Skip the variant rather than block startup.
+                log.warning("Skipping variant for %s: judge unavailable (%s)", parent["title"], report.error)
+                continue
             if not report.ok:
                 raise ConfigError(
                     f"Variant for {parent['title']} is invalid: its reference solution fails its own tests."

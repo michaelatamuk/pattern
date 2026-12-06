@@ -40,12 +40,27 @@ def ensure_today(ctx: Context) -> dict[str, Any]:
     if card["level"] in {"practiced", "transferred"}:
         steps.append({"title": "Transfer check: solve a variant with a different surface", "owner": "agent"})
     steps.append({"title": "Update mastery and schedule the next review", "owner": "tool"})
+    gate_labels = {
+        "independent_solution": "an independent solve",
+        "variant_transfer": "a passed variant",
+        "verified_explanation": "a verified explanation",
+        "recent_recall": "a recent recall",
+    }
+    missing = [gate_labels.get(key, key) for key, passed in card["gates"].items() if not passed]
+    next_gate = ""
+    if card["level"] != "mastered" and missing:
+        tail = (
+            missing[0]
+            if len(missing) == 1
+            else ", ".join(missing[:-1]) + " and " + missing[-1]
+        )
+        next_gate = f" Next evidence to collect: {tail}."
     mission = ctx.missions.create(
         type="daily",
         title=f"Today: {card['pattern']['name']}",
         goal=(
             f"Build evidence for {card['pattern']['name']}. Current level: {card['level']} "
-            f"(score {card['score']}). Weak spots: {', '.join(card['reasons'][:2]) or 'none recorded'}."
+            f"(score {card['score']}).{next_gate}"
         ),
         due_at=utc_now(),
         steps=steps,

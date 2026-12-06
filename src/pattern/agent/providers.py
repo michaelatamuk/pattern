@@ -99,16 +99,22 @@ class ScriptedProvider:
         return self.turns.pop(0)
 
 
-def provider_from_settings(settings: Settings) -> ModelProvider:
-    key = model_api_key(settings)
-    if not key:
+def provider_from_settings(
+    settings: Settings,
+    *,
+    key: str | None = None,
+    base_url: str | None = None,
+    model: str | None = None,
+) -> ModelProvider:
+    resolved = key if key is not None else model_api_key(settings)
+    if not resolved:
         raise ConfigError(
-            f"No model API key configured. Set {settings.ai_key_env} or PATTERN_LLM_API_KEY."
+            f"No model API key configured. Add one in Settings, or set {settings.ai_key_env}."
         )
     return OpenAICompatibleProvider(
-        api_key=key,
-        base_url=settings.ai_base_url,
-        model=settings.ai_model,
+        api_key=resolved,
+        base_url=base_url or settings.ai_base_url,
+        model=model or settings.ai_model,
         temperature=settings.ai_temperature,
         max_tokens=settings.ai_max_output_tokens,
     )
