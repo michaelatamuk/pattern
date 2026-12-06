@@ -41,6 +41,9 @@ def generate_plan(ctx: Context) -> dict[str, Any]:
     pattern_graph = graph(ctx)
     order = pattern_graph.learning_order(levels)
     available = {str(item["primary_pattern"]) for item in ctx.problems.list()}
+    counts: dict[str, int] = {}
+    for item in ctx.problems.list():
+        counts[str(item["primary_pattern"])] = counts.get(str(item["primary_pattern"]), 0) + 1
     continuations = _continuations(levels, pattern_graph)
 
     def has_problems(pattern_id: str) -> bool:
@@ -59,7 +62,7 @@ def generate_plan(ctx: Context) -> dict[str, Any]:
             )["ready"]
             else 1,
             0 if pattern_id in continuations else 1,
-            0 if has_problems(pattern_id) else 1,
+            -counts.get(pattern_id, 0),
         ),
     )
     per_week = max(1, (len(ordered) + weeks - 1) // weeks)
@@ -105,17 +108,21 @@ def next_pattern(ctx: Context) -> str:
         candidates = [str(item["pattern_id"]) for item in items]
     candidates = list(dict.fromkeys(candidates + order))
     available = {str(problem["primary_pattern"]) for problem in ctx.problems.list()}
+    counts: dict[str, int] = {}
+    for problem in ctx.problems.list():
+        counts[str(problem["primary_pattern"])] = counts.get(str(problem["primary_pattern"]), 0) + 1
     rank = {"untested": 0, "learning": 1, "practiced": 2, "transferred": 3, "mastered": 4}
     continuations = _continuations(levels, graph(ctx))
     with_content = [pattern_id for pattern_id in candidates if pattern_id in available]
     if with_content:
         # Least-mastered topic first; a direct continuation of something practiced
-        # beats an unrelated topic; plan order breaks the remaining ties.
+        # beats an unrelated topic; among equals, prefer the topic with more practice.
         return min(
             with_content,
             key=lambda pattern_id: (
                 rank.get(levels.get(pattern_id, "untested"), 0),
                 0 if pattern_id in continuations else 1,
+                -counts.get(pattern_id, 0),
             ),
         )
     return order[0] if order else "two-pointers"

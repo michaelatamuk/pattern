@@ -17,6 +17,10 @@
   scenarios and verified variants.
 - Third pattern end to end: binary search, including searching a monotone predicate
   (smallest capacity) rather than an index.
+- Fourth pattern end to end: stacks, with nested brackets and a monotonic stack.
+- Mixed warm-up in Review: name the pattern behind a problem; it never writes
+  mastery evidence.
+- Practice picker follows the plan topic; the planner prefers a direct continuation.
 - Judge retries once on an infrastructure failure and waits ten seconds by default;
   a wrong answer is never retried.
 - Today rebuilt around one mission and a proof card; Report claims are stamped

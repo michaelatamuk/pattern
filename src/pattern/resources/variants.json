@@ -615,6 +615,129 @@
         ]
       },
       "reference_solution": "def min_speed(piles, hours):\n    if not piles:\n        return 0\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        needed = sum((pile + mid - 1) // mid for pile in piles)\n        if needed <= hours:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n"
+    },
+    {
+      "parent_problem_id": "prob_balanced_brackets",
+      "pattern_id": "stacks",
+      "surface": "Count removals instead of deciding validity.",
+      "difficulty": "easy",
+      "statement": "Given a bracket-only string, return the minimum number of characters to remove so the rest is balanced. Only one bracket type is used: `(` and `)`.",
+      "tests": {
+        "kind": "function",
+        "entry": "min_removals",
+        "cases": [
+          {
+            "name": "one extra close",
+            "args": [
+              "())"
+            ],
+            "expected": 1
+          },
+          {
+            "name": "all opens",
+            "args": [
+              "((("
+            ],
+            "expected": 3
+          },
+          {
+            "name": "balanced",
+            "args": [
+              "()"
+            ],
+            "expected": 0
+          },
+          {
+            "name": "empty",
+            "args": [
+              ""
+            ],
+            "expected": 0
+          },
+          {
+            "name": "crossed",
+            "args": [
+              ")("
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "reference_solution": "def min_removals(text):\n    opens = 0\n    removals = 0\n    for char in text:\n        if char == '(':\n            opens += 1\n        elif opens:\n            opens -= 1\n        else:\n            removals += 1\n    return removals + opens\n"
+    },
+    {
+      "parent_problem_id": "prob_days_until_warmer",
+      "pattern_id": "stacks",
+      "surface": "Wait for a colder day instead of a warmer one.",
+      "difficulty": "medium",
+      "statement": "Given daily temperatures, return how many days each day must wait for a strictly colder day, or 0 if none comes.",
+      "tests": {
+        "kind": "function",
+        "entry": "days_until_colder",
+        "cases": [
+          {
+            "name": "mixed",
+            "args": [
+              [
+                73,
+                74,
+                75,
+                71,
+                69,
+                72,
+                76,
+                73
+              ]
+            ],
+            "expected": [
+              3,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "flat",
+            "args": [
+              [
+                5,
+                5
+              ]
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "name": "cooling",
+            "args": [
+              [
+                3,
+                2,
+                1
+              ]
+            ],
+            "expected": [
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "empty",
+            "args": [
+              []
+            ],
+            "expected": []
+          }
+        ]
+      },
+      "reference_solution": "def days_until_colder(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for index, temp in enumerate(temps):\n        while stack and temps[stack[-1]] > temp:\n            previous = stack.pop()\n            answer[previous] = index - previous\n        stack.append(index)\n    return answer\n"
     }
   ]
 }

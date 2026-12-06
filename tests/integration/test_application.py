@@ -34,8 +34,8 @@ def _solve(ctx, problem_id="prob_pair_sum_sorted", hints=0, explanation=True):
 
 def test_seeded_catalogue_and_licenses(ctx):
     assert ctx.patterns.count() == 18
-    assert ctx.problems.count() == 9
-    assert ctx.variants.count() == 9
+    assert ctx.problems.count() == 11
+    assert ctx.variants.count() == 11
     for problem in ctx.problems.list():
         assert problem["license"], problem["id"]
         assert problem["attribution"], problem["id"]

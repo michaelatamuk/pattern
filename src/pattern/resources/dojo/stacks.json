@@ -1,0 +1,116 @@
+{
+  "prob_balanced_brackets": {
+    "hook": "The last bracket opened is the first one that must close.",
+    "full_problem": "A template string contains only the characters ()[]{}. Return True if every opening bracket is closed by the matching type in the correct order, otherwise False.",
+    "visual": {"kind": "chars", "values": ["(", "[", "]", ")"], "lo": 0, "hi": 3, "label": "stack: ( [ → ] closes [ → ) closes ("},
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [["true", "false", "whether", "balanced", "valid", "match"], ["bracket", "order", "type", "close", "open"]],
+        "min_words": 4,
+        "why": "Naming the promise tells you what the stack must guarantee.",
+        "example": "Whether every opening bracket is closed by the matching type in the right order.",
+        "ok": "Yes: a boolean over matching types and order."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What does the stack hold at any point?",
+        "options": [
+          "The opening brackets that are still waiting for their closing match.",
+          "Every character seen so far.",
+          "The closing brackets that were already matched."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "Matched characters are gone; only the waiting opens matter.",
+          "2": "Closes are checked and discarded, not stored."
+        },
+        "ok": "Right: only unmatched opens wait on the stack."
+      },
+      "move": {
+        "type": "choice",
+        "prompt": "The stack top is `[` and the next character is `)`. What happens?",
+        "options": [
+          "Return False: the types do not match.",
+          "Pop the `[` and continue.",
+          "Push the `)` on the stack."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "Popping would accept crossed brackets like ([)].",
+          "2": "Closes are never pushed."
+        },
+        "ok": "Right: a mismatched top is an immediate failure."
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {"q": "Why a stack rather than a counter?", "keywords": ["last", "nested", "order", "type", "lifo", "top"], "hint": "Nesting needs the most recent open."},
+          {"q": "Time and space?", "keywords": ["o(n)", "linear", "o(n)", "stack", "n"], "hint": "One pass, up to n opens."},
+          {"q": "One edge case.", "keywords": ["empty", "unclosed", "extra", "single", "close"], "hint": "A close with an empty stack."}
+        ],
+        "required": 2,
+        "ok": "That is the stack argument."
+      }
+    }
+  },
+  "prob_days_until_warmer": {
+    "hook": "A decreasing stack of days still waiting for warmth.",
+    "full_problem": "Given daily temperatures in order, return a list where each position holds how many days you must wait for a strictly warmer day, or 0 if none comes.",
+    "visual": {"kind": "array", "values": [73, 74, 75, 71, 69, 72], "lo": 0, "hi": 5, "label": "stack: 2, 3, 4; day 5 is 72"},
+    "steps": {
+      "goal": {
+        "type": "text",
+        "prompt": "What should the function return or decide? Say it in one sentence.",
+        "groups": [["days", "wait", "distance", "list"], ["warmer", "higher", "temperature", "greater"]],
+        "min_words": 4,
+        "why": "The output is a distance per day, not a single number.",
+        "example": "For each day, how many days until a strictly warmer temperature, or 0.",
+        "ok": "Right: one distance per day."
+      },
+      "invariant": {
+        "type": "choice",
+        "prompt": "What is true of the stack?",
+        "options": [
+          "It holds indices whose answer is unknown, with temperatures decreasing from bottom to top.",
+          "It holds temperatures in increasing order.",
+          "It holds only the current day."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "If temperatures increased on the stack, the top would already have an answer.",
+          "2": "Every unresolved day stays until a warmer one appears."
+        },
+        "ok": "Yes: unresolved indices, decreasing temperatures."
+      },
+      "move": {
+        "type": "choice",
+        "prompt": "Today is 72; the stack top is day 4 with 69. What happens?",
+        "options": [
+          "Pop day 4 and set its answer to 1.",
+          "Push today without popping.",
+          "Clear the whole stack."
+        ],
+        "correct": 0,
+        "feedback": {
+          "1": "69 is colder than 72, so its wait ends today.",
+          "2": "Only the days colder than today are resolved; the rest still wait."
+        },
+        "ok": "Right: pop while today is warmer, then push today."
+      },
+      "explain": {
+        "type": "texts",
+        "prompt": "Three short answers.",
+        "prompts": [
+          {"q": "Why does each index enter and leave the stack once?", "keywords": ["once", "amortized", "o(n)", "pop", "push"], "hint": "No index is revisited."},
+          {"q": "Time and space?", "keywords": ["o(n)", "linear", "stack", "n"], "hint": "One pass; stack up to n."},
+          {"q": "One edge case.", "keywords": ["flat", "equal", "single", "empty", "never"], "hint": "Equal temperatures are not warmer."}
+        ],
+        "required": 2,
+        "ok": "Solid."
+      }
+    }
+  }
+}
