@@ -115,8 +115,9 @@ Known limits:
 - Python is the only first-class judge language;
 - mastery is a labelled v0 heuristic, not an interview guarantee;
 - Postgres is a documented seam, not implemented;
-- model-driven paths are covered by a scripted provider; a live-provider
-  conformance run is still to be recorded.
+- model-driven paths are covered by a scripted provider and a local fake
+  OpenAI-compatible server (SDK, tool call, trace); a run against a real paid
+  provider still needs to be recorded with your key.
 ## Under the hood
 
 A modular monolith: pure domain kernel, SQLite with checksummed forward migrations,
