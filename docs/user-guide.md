@@ -76,9 +76,10 @@ a score, and it never writes mastery evidence.
 ## Mock
 
 **Mock** runs a text interview for a pattern: opening, clarifying questions,
-complexity and edge-case follow-ups. Answer one at a time, then score yourself on a
-five-dimension rubric. The result is formative feedback and capped mastery evidence,
-not a hiring decision.
+complexity and edge-case follow-ups. Answer one at a time. The rubric is read from
+your answers, not self-scored: it looks for a stated invariant, `O(...)` complexity,
+a concrete edge case and a compared alternative. The result is formative feedback and
+capped mastery evidence, not a hiring decision.
 
 ## Report
 

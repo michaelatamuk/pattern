@@ -4,7 +4,13 @@ import { Button, Card, ErrorBox, Icon, Pill, SectionHead, Spinner } from "../com
 import { useApi } from "../hooks";
 import { navigate } from "../router";
 
-const RUBRIC = ["clarified the problem", "stated an invariant", "analysed complexity", "handled edge cases", "communicated trade-offs"];
+const DIMENSIONS = [
+  ["clarified", "clarified the problem"],
+  ["invariant", "stated an invariant"],
+  ["complexity", "analysed complexity"],
+  ["edge_cases", "named edge cases"],
+  ["tradeoffs", "compared trade-offs"],
+] as const;
 
 export function MockView({ id, notify }: { id?: string; notify: (message: string) => void }) {
   const mock = useApi<any>(id ? `/api/mock/${id}` : null);
@@ -12,14 +18,12 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
   const [role, setRole] = useState("backend");
   const [pattern, setPattern] = useState("two-pointers");
   const [answer, setAnswer] = useState("");
-  const [rubric, setRubric] = useState<Record<string, number>>(Object.fromEntries(RUBRIC.map((key) => [key, 3])));
   const [result, setResult] = useState<any>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (mock.data) {
-      const transcript = mock.data.transcript || [];
-      if (transcript.length) window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    if (mock.data?.transcript?.length) {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
     }
   }, [mock.data]);
 
@@ -53,10 +57,10 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
     if (!id) return;
     setBusy(true);
     try {
-      const data = await api.post<any>(`/api/mock/${id}/finish`, { rubric, pattern_id: pattern });
+      const data = await api.post<any>(`/api/mock/${id}/finish`, { pattern_id: pattern });
       setResult(data);
       mock.reload();
-      notify("Mock finished. Formative feedback recorded.");
+      notify("Interview finished. Formative feedback recorded.");
     } catch (reason) {
       notify(errorMessage(reason));
     } finally {
@@ -71,7 +75,10 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
           <div>
             <div className="eyebrow">mock interview</div>
             <h1>Rehearse the conversation, not just the code</h1>
-            <p className="lede">A text interview with clarifying questions, complexity follow-ups and a rubric. Formative feedback, not a hiring decision.</p>
+            <p className="lede">
+              A text interview with clarifying questions and follow-ups. The rubric is read from
+              what you actually say — formative, not a hiring decision.
+            </p>
           </div>
         </div>
         <Card className="narrow">
@@ -79,7 +86,12 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
           <div className="form-grid">
             <label>Company (optional)<input value={company} onChange={(event) => setCompany(event.target.value)} placeholder="Fictional Corp" /></label>
             <label>Role<input value={role} onChange={(event) => setRole(event.target.value)} placeholder="backend" /></label>
-            <label>Pattern<select value={pattern} onChange={(event) => setPattern(event.target.value)}><option value="two-pointers">two pointers</option><option value="arrays">arrays</option></select></label>
+            <label>Pattern
+              <select value={pattern} onChange={(event) => setPattern(event.target.value)}>
+                <option value="two-pointers">two pointers</option>
+                <option value="arrays">arrays</option>
+              </select>
+            </label>
           </div>
           <Button onClick={start} disabled={busy}><Icon name="mic" size={14} /> Start mock</Button>
         </Card>
@@ -91,6 +103,7 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
   if (mock.error) return <ErrorBox message={mock.error} />;
   if (!mock.data) return null;
   const transcript = mock.data.transcript || [];
+  const scores = mock.data.rubric || {};
 
   return (
     <div className="stack">
@@ -114,27 +127,40 @@ export function MockView({ id, notify }: { id?: string; notify: (message: string
           </div>
           {mock.data.status !== "done" && (
             <div className="chat-input">
-              <textarea rows={3} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Your answer. Think aloud: clarify, approach, complexity, edge cases." />
+              <textarea rows={3} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Think aloud: clarify, approach, complexity, edge cases, trade-offs." />
               <Button onClick={send} disabled={busy || !answer.trim()}><Icon name="send" size={14} /> Send</Button>
             </div>
           )}
         </Card>
         <Card>
-          <SectionHead eyebrow="rubric" title="Score yourself honestly" />
-          {RUBRIC.map((dimension) => (
-            <label key={dimension} className="range-row">
-              <span>{dimension}</span>
-              <input type="range" min={0} max={5} value={rubric[dimension]} onChange={(event) => setRubric({ ...rubric, [dimension]: Number(event.target.value) })} />
-              <strong>{rubric[dimension]}</strong>
-            </label>
-          ))}
-          <Button onClick={finish} disabled={busy || mock.data.status === "done"}>Finish and record feedback</Button>
-          {result && (
+          <SectionHead
+            eyebrow="rubric"
+            title={mock.data.status === "done" ? "What the answers showed" : "Read from your answers"}
+            aside={<Pill>not self-scored</Pill>}
+          />
+          <div className="proof-gates">
+            {DIMENSIONS.map(([key, label]) => {
+              const value = Number(scores[key] || 0);
+              return (
+                <div key={key} className={value >= 4 ? "proof-gate on" : "proof-gate"}>
+                  <Icon name={value >= 4 ? "check" : "lock"} size={13} />
+                  <span>{label}</span>
+                </div>
+              );
+            })}
+          </div>
+          {mock.data.status !== "done" ? (
+            <Button onClick={finish} disabled={busy}>Finish and record feedback</Button>
+          ) : (
             <div className="stack-sm">
-              <div className="muted small">{result.feedback}</div>
-              <Pill tone="info">evidence recorded · {result.mastery?.level}</Pill>
+              <p className="muted small">{mock.data.feedback}</p>
+              <Pill tone="info">evidence recorded · {result?.mastery?.level || "see the pattern"}</Pill>
             </div>
           )}
+          <p className="muted small">
+            Say the invariant, state O(...) time and space, name one edge case, and compare one
+            alternative. The rubric looks for exactly those signals.
+          </p>
         </Card>
       </div>
     </div>

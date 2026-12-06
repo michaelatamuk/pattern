@@ -206,14 +206,33 @@ def test_changed_report_invalidates_approval(ready_ctx):
         approvals.execute(ready_ctx, approval["id"], "human")
 
 
-def test_mock_flow(ready_ctx):
+def test_mock_rubric_reads_the_transcript(ready_ctx):
     from pattern.application import mock
 
     created = mock.create(ready_ctx, company="Fictional", role="backend")
     mock_id = created["id"]
-    mock.answer(ready_ctx, mock_id, "I would use two pointers from both ends.")
-    finished = mock.finish(ready_ctx, mock_id, {"clarity": 4, "complexity": 3})
+    mock.answer(
+        ready_ctx,
+        mock_id,
+        "The input is a sorted list and I return two indices. The invariant is that the window "
+        "contains the answer. O(n) time and O(1) space. Edge cases: empty input and duplicates. "
+        "Alternative: a hash map with O(n) memory.",
+    )
+    finished = mock.finish(ready_ctx, mock_id, pattern_id="two-pointers")
     assert finished["evidence"]["kind"] == "mock_competency"
+    assert finished["evidence"]["quality"] >= 0.9
+    assert not finished["missing"]
+
+
+def test_mock_rubric_does_not_reward_a_thin_answer(ready_ctx):
+    from pattern.application import mock
+
+    created = mock.create(ready_ctx, company="Fictional", role="backend")
+    mock_id = created["id"]
+    mock.answer(ready_ctx, mock_id, "I would just try it.")
+    finished = mock.finish(ready_ctx, mock_id)
+    assert finished["evidence"]["quality"] <= 0.3
+    assert len(finished["missing"]) >= 4
 
 
 def test_journal(ready_ctx):

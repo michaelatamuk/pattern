@@ -1,13 +1,41 @@
-"""Text mock interview: scripted interviewer with a rubric, optionally agent-assisted."""
+"""Text mock interview: scripted interviewer with a deterministic rubric.
+
+The rubric is computed from what the candidate actually said, not self-reported.
+It is formative evidence and capped; it can support a level but never carry it.
+"""
 
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from ..domain.errors import NotFound, Validation
 from . import progress
 from .context import Context
+
+_DIMENSIONS = {
+    "clarified": ("input", "return", "example", "constraint", "assume", "clarify", "output"),
+    "invariant": ("invariant", "window", "pointer", "sorted", "maintain", "because", "never"),
+    "complexity": ("o(", "time", "space", "linear", "log", "constant"),
+    "edge_cases": ("empty", "duplicate", "negative", "boundary", "single", "overflow"),
+    "tradeoffs": ("alternative", "hash", "brute", "instead", "trade", "memory"),
+}
+
+
+def _rubric_from_answers(answers: list[dict[str, Any]]) -> tuple[dict[str, int], list[str]]:
+    text = " ".join(str(item.get("content", "")) for item in answers).lower()
+    scores: dict[str, int] = {}
+    missing: list[str] = []
+    for dimension, keywords in _DIMENSIONS.items():
+        hit = any(keyword in text for keyword in keywords)
+        if dimension == "complexity" and not re.search(r"o\([^)]+\)", text):
+            hit = False
+        scores[dimension] = 5 if hit else 1
+        if not hit:
+            missing.append(dimension.replace("_", " "))
+    return scores, missing
+
 
 
 def _questions(ctx: Context, pattern_id: str) -> dict[str, Any]:
@@ -54,21 +82,27 @@ def answer(ctx: Context, mock_id: str, text: str) -> dict[str, Any]:
     return ctx.mocks.get(mock_id) or {}
 
 
-def finish(ctx: Context, mock_id: str, rubric: dict[str, int], pattern_id: str = "two-pointers") -> dict[str, Any]:
+def finish(ctx: Context, mock_id: str, rubric: dict[str, int] | None = None, pattern_id: str = "two-pointers") -> dict[str, Any]:
     mock = ctx.mocks.get(mock_id)
     if mock is None:
         raise NotFound("Mock")
     answers = [item for item in mock.get("transcript", []) if item.get("role") == "candidate"]
     if not answers:
         raise Validation("Answer at least one question before finishing.")
-    scores = {key: max(0, min(5, int(value))) for key, value in rubric.items()}
-    average = round(sum(scores.values()) / len(scores), 2) if scores else 0
+    scores, missing = _rubric_from_answers(answers)
+    average = round(sum(scores.values()) / len(scores), 2)
     feedback = (
         f"Rubric average: {average}/5 across {len(scores)} dimensions. "
         f"You answered {len(answers)} question(s). "
-        "Focus next on the lowest dimension; this is formative feedback, not a hiring decision."
+        + (
+            "Not mentioned: " + ", ".join(missing) + ". "
+            if missing
+            else "Every dimension was covered. "
+        )
+        + "Formative feedback, not a hiring decision."
     )
     finished = ctx.mocks.finish(mock_id, scores, feedback)
+    quality = min(1.0, average / 5)
     evidence = ctx.evidence.add(
         {
             "pattern_id": pattern_id,
@@ -76,14 +110,20 @@ def finish(ctx: Context, mock_id: str, rubric: dict[str, int], pattern_id: str =
             "variant_id": None,
             "session_id": None,
             "kind": "mock_competency",
-            "quality": min(1.0, average / 5),
+            "quality": quality,
             "payload": {
                 "mock_id": mock_id,
                 "rubric_average": average,
                 "dimensions": len(scores),
                 "answers": len(answers),
+                "missing": missing,
             },
         }
     )
-    ctx.audit("mock.finished", "mock", mock_id, {"average": average})
-    return {**finished, "evidence": evidence, "mastery": progress.pattern_mastery(ctx, pattern_id)}
+    ctx.audit("mock.finished", "mock", mock_id, {"average": average, "missing": missing})
+    return {
+        **finished,
+        "evidence": evidence,
+        "mastery": progress.pattern_mastery(ctx, pattern_id),
+        "missing": missing,
+    }
