@@ -513,6 +513,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ctx.clear_model_key()
         return {"model": {"key_configured": ctx.model_configured(), "secret": ctx.model_secret_meta()}}
 
+    @app.post("/api/settings/model/test")
+    def test_model_settings() -> dict[str, Any]:
+        from ...application.model_health import test_connection
+
+        return test_connection(ctx)
+
     @app.put("/api/settings")
     def put_settings(body: SettingsIn) -> dict[str, Any]:
         current = ctx.ops.get_setting("preferences") or {}

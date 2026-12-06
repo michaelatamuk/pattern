@@ -10,6 +10,7 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [modelName, setModelName] = useState("");
+  const [testResult, setTestResult] = useState<any>(null);
 
   useEffect(() => {
     if (!settings.data?.model) return;
@@ -35,8 +36,23 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
     setBusy(true);
     try {
       await api.del("/api/settings/model");
+      setTestResult(null);
       settings.reload();
       notify("Saved key removed. Pattern is offline again.");
+    } catch (reason) {
+      notify(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const testModel = async () => {
+    setBusy(true);
+    setTestResult(null);
+    try {
+      const result = await api.post<any>("/api/settings/model/test");
+      setTestResult(result);
+      notify(result.ok ? `Model answered in ${result.latency_ms} ms.` : "Model check failed.");
     } catch (reason) {
       notify(errorMessage(reason));
     } finally {
@@ -97,10 +113,23 @@ export function SettingsView({ notify }: { notify: (message: string) => void }) 
           </div>
           <div className="row-actions">
             <Button onClick={saveModel} disabled={busy}>Save and use</Button>
+            <Button variant="ghost" onClick={testModel} disabled={busy || !model.key_configured}>
+              Test connection
+            </Button>
             {model.secret?.source === "local" && (
               <Button variant="danger" onClick={removeModel} disabled={busy}>Remove saved key</Button>
             )}
           </div>
+          {testResult && (
+            <div className={`dojo-feedback ${testResult.ok ? "ok" : "bad"}`} role="status">
+              <Icon name={testResult.ok ? "check" : "alert"} size={15} />
+              <span>
+                {testResult.ok
+                  ? `${testResult.model} answered “${testResult.reply || "ok"}” in ${testResult.latency_ms} ms.`
+                  : testResult.error}
+              </span>
+            </div>
+          )}
           <div className="muted small">
             {model.secret?.source === "environment"
               ? `Using ${model.key_env} from the environment.`

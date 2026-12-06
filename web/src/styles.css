@@ -501,6 +501,21 @@ label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
 .stamp.needs_review { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .stamp.rejected { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
 
+/* Review: one recall card at a time */
+.review-focus { display: grid; gap: 12px; max-width: 760px; }
+.review-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.review-meta {
+  display: flex; gap: 8px; align-items: center; justify-content: flex-end;
+  flex-wrap: wrap; max-width: 190px;
+}
+.review-queue { display: flex; gap: 6px; flex-wrap: wrap; }
+.review-chip {
+  display: inline-flex; gap: 7px; align-items: center;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12.5px;
+}
+.review-chip.active { border-color: var(--ink); background: var(--moss-soft); }
+
 @media (max-width: 720px) {
   .receipt { grid-template-columns: 1fr; gap: 2px; }
   .receipt b { text-align: left; }

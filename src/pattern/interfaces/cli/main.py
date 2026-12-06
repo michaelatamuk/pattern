@@ -25,6 +25,11 @@ from ...worker.runtime import WorkerRuntime
 
 
 def main(argv: list[str] | None = None) -> int:
+    import contextlib
+
+    for stream in (sys.stdout, sys.stderr):
+        with contextlib.suppress(Exception):
+            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = build_parser()
     args = parser.parse_args(argv)
     configure("INFO")
@@ -84,7 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--no-open", action="store_true")
     serve.add_argument("--no-worker", action="store_true")
 
-    sub.add_parser("doctor", help="Check runtime, model, database, judge and web build")
+    sub.add_parser("doctor", help="Check runtime, model, database, judge and web build").add_argument(
+        "--test-model",
+        action="store_true",
+        help="Send one tiny prompt to the configured model and report the result",
+    )
     worker = sub.add_parser("worker", help="Run scheduled reviews and missions")
     worker.add_argument("--once", action="store_true")
     worker.add_argument("--interval", type=int, default=60)
@@ -215,6 +224,14 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     print(f"  key:       {'configured' if model_api_key(settings) else 'missing (' + settings.ai_key_env + ')'}")
     print(f"  judge:     timeout={settings.judge_timeout_seconds}s memory={settings.judge_memory_mb}MB")
     print(f"  patterns:  {ctx.patterns.count()}  problems: {ctx.problems.count()}  variants: {ctx.variants.count()}")
+    if getattr(args, "test_model", False):
+        from ...application.model_health import test_connection
+
+        result = test_connection(ctx)
+        if result["ok"]:
+            print(f"  live model: ok in {result['latency_ms']} ms ({result['model']}): {result.get('reply', '')!r}")
+        else:
+            print(f"  live model: failed — {result['error']}")
     return 0
 
 

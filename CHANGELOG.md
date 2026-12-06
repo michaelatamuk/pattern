@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased — dojo redesign
+## 0.2.0 — 2026-12-06
+
+### The dojo redesign
 
 - Socratic Dojo: one question at a time (goal → invariant → move → proof), with a
   visual array strip and an example answer on every free-text step.
@@ -8,10 +10,11 @@
   `resources/dojo/`, answers persisted per session.
 - New visual identity: drafting-grid paper, top navigation, monospace data, one
   signal colour; favicon, title and meta tags.
-- Model can be connected in Settings; the key is encrypted with a per-install key
-  and never returned by the API. Environment keys still win.
+- Model can be connected in Settings, with a live **Test connection**; the key is
+  encrypted with a per-install key and never returned by the API. Environment keys
+  still win.
 - Today rebuilt around one mission and a proof card; Report claims are stamped
-  cards; evidence is shown as receipts.
+  cards; evidence is shown as receipts; review is one recall card at a time.
 - README rewritten product-first with screenshots.
 
 ## 0.1.0 — 2026-12-06

@@ -4,6 +4,7 @@
 
 ```bash
 pattern doctor        # check Python, database, judge, model key, web build
+pattern doctor --test-model   # send one tiny prompt to the configured model
 pattern init          # create ~/.pattern and seed the catalogue
 pattern serve         # open http://127.0.0.1:8766
 ```

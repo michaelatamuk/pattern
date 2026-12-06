@@ -278,6 +278,14 @@ class Judge:
         language: str = "python",
     ) -> JudgeReport:
         validate_tests(tests)
+        report = self._run_once(code, tests, language)
+        if not report.ok and not report.results and not report.timed_out:
+            # The harness produced no per-case result: a spawn or infrastructure
+            # failure, not a wrong answer. One retry keeps runs honest and stable.
+            report = self._run_once(code, tests, language)
+        return report
+
+    def _run_once(self, code: str, tests: dict[str, Any], language: str) -> JudgeReport:
         if language != "python":
             return self._run_stdio_other(code, tests, language)
         if tests.get("kind") == "stdio":
